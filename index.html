@@ -564,6 +564,11 @@
   .uprow .h { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; } .uprow .h b { font-weight: 500; }
   .mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
   .mcell { background: var(--card-2); border-radius: 12px; padding: 12px 14px; } .mcell span { color: var(--ink-3); font-size: 13px; display: block; } .mcell b { font-size: 26px; font-family: var(--display); }
+  .ytv { display: grid; gap: 8px; } .ytrow { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 12px; background: var(--card-2); color: inherit; text-decoration: none; }
+  .ytrow img, .ytrow .ytimg { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: var(--edge); flex: none; }
+  .ytrow .main { flex: 1; min-width: 0; display: grid; gap: 2px; } .ytrow .main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ytrow .main span { color: var(--ink-3); font-size: 13px; }
+  .ytn { display: flex; gap: 14px; color: var(--ink-3); font-size: 13px; white-space: nowrap; } .ytn b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { .ytrow { flex-wrap: wrap; } .ytrow img, .ytrow .ytimg { width: 96px; } .ytn { width: 100%; gap: 12px; } }
   .connect { border: 1px dashed var(--edge-2); border-radius: 12px; padding: 14px 16px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
   .connect ol { margin: 8px 0 0 18px; padding: 0; } .connect code { background: var(--card-2); border-radius: 5px; padding: 1px 6px; font-size: 13px; color: var(--ink); }
   .rv { padding: 10px 0; border-top: 1px solid var(--edge); } .rv:first-child { border-top: 0; } .rv .stars { color: var(--amber); letter-spacing: 1px; }
@@ -1690,6 +1695,7 @@ async function home() {
         <section class="panel"><div class="sec" style="margin-bottom:8px"><h3>App Store</h3><a class="muted" href="#/insights" style="color:var(--ink-2)">Insights →</a></div><div id="asc"><div class="muted">Checking Apple…</div></div></section>
         <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Waitlist</h3><a class="muted" href="#/aero/waitlist" style="color:var(--ink-2)">See list →</a></div><div id="ov-wait"><div class="muted">Loading…</div></div></section>
         <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Google Play testers</h3><a class="muted" href="#/aero/android" style="color:var(--ink-2)">Testers →</a></div><div id="andr"><div class="muted">Loading…</div></div></section>
+        <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>YouTube · @orvixgrid</h3><a class="muted" href="#/insights" style="color:var(--ink-2)">Insights →</a></div><div id="ov-yt"><div class="muted">Loading…</div></div></section>
       </div>
     </div>`;
   overviewExtras();
@@ -4105,6 +4111,12 @@ const connectBox = (what) => ({
     <li>Google Cloud → IAM → Service accounts → create one (“orvix-hub”), then Keys → Add key → JSON. Turn on the <b>Search Console API</b>.</li>
     <li>Search Console → each site (orvixaero.com, orvixgrid.com) → Settings → Users and permissions → add the service account’s email as <b>Restricted</b>.</li>
     <li>Supabase (Orvix Aero) → Edge Functions → Secrets: add <code>GSC_SERVICE_ACCOUNT</code> (paste the whole JSON).</li></ol></div>`,
+  youtube: `<div class="connect"><b>Connect YouTube</b> to see the Orvix Grid channel (@orvixgrid) here. Everything below is in the Google Cloud project <b>Orvix Aero</b> (the same one Search Console uses).<ol>
+    <li><b>Basic stats</b> (subscribers, views, likes, comments): APIs &amp; Services → Library → turn on <b>YouTube Data API v3</b>. Then Credentials → Create credentials → <b>API key</b> → Edit → API restrictions → only <b>YouTube Data API v3</b>. Supabase (Orvix Aero) → Edge Functions → Secrets: add <code>YOUTUBE_API_KEY</code>.</li>
+    <li><b>Detailed stats</b> (watch hours, average view duration, traffic sources, countries, devices): turn on <b>YouTube Analytics API</b> too. OAuth consent screen (Google Auth Platform) → Audience: <b>External</b>, then <b>Publish app</b> so it's “In production” (in Testing, Google cancels the sign-in after 7 days; the “unverified app” warning is fine since only you sign in).</li>
+    <li>Clients → Create client → <b>Web application</b>, name “Orvix Hub YouTube”, Authorized redirect URI <code>https://developers.google.com/oauthplayground</code>. Copy the client ID and secret.</li>
+    <li>Open <b>developers.google.com/oauthplayground</b> → gear icon → “Use your own OAuth credentials” → paste them. In “Input your own scopes” type <code>https://www.googleapis.com/auth/yt-analytics.readonly</code> → Authorize APIs → sign in with the Google account that owns @orvixgrid and <b>pick the Orvix Grid channel</b> → Continue past the warning → Allow → <b>Exchange authorization code for tokens</b> → copy the <b>Refresh token</b>.</li>
+    <li>Supabase secrets: add <code>YOUTUBE_CLIENT_ID</code>, <code>YOUTUBE_CLIENT_SECRET</code> and <code>YOUTUBE_REFRESH_TOKEN</code>. No redeploy needed.</li></ol></div>`,
 }[what]);
 const RC_NAMES = { mrr: 'MRR', revenue: 'Revenue (28 days)', active_subscriptions: 'Active subscriptions', active_trials: 'Active trials', new_customers: 'New customers (28 days)', active_users: 'Active customers (28 days)' };
 
@@ -4126,6 +4138,13 @@ async function overviewExtras() {
     const v = (d.versions || []).find((x) => x.platform === 'IOS') || (d.versions || [])[0];
     const [cls, label] = ascState(v?.state);
     el.innerHTML = `<div class="asc"><span class="stdot ${cls}"></span><div><div class="st">${esc(label)}</div><div class="muted" style="font-size:13px">Orvix Aero ${esc(v?.version || '')}${d.rating ? ` · ★ ${d.rating} from ${d.reviews.length} review${d.reviews.length > 1 ? 's' : ''}` : ''}</div></div></div>`;
+  });
+  outside('youtube', false, { days: 28 }).then((d) => {
+    const el = $('#ov-yt'); if (!el) return;
+    if (d.down) { el.innerHTML = '<div class="muted">Not set up yet.</div>'; return; }
+    if (d.basic?.connected === false && d.detail?.connected === false) { el.innerHTML = `<div class="muted">Not connected yet. <a href="#/insights" style="color:var(--ink-2)">Connect YouTube →</a></div>`; return; }
+    const c = d.basic?.channel, v = d.basic?.videos?.[0];
+    el.innerHTML = (c ? `<div class="kr"><div><div class="kv" style="font-size:32px">${c.subscribers == null ? '—' : ytNum(c.subscribers)}</div><div class="ks">subscribers · ${ytNum(c.views)} views</div></div>${v ? `<span class="ks" title="${esc(v.title)}">Latest: ${ytNum(v.views)} views</span>` : ''}</div>` : d.basic?.error ? `<div class="muted">${esc(d.basic.error)}</div>` : '') + yppHtml(d, true);
   });
   outside('revenue').then((d) => {
     const k = [...document.querySelectorAll('#kpis .kpi')][2]; if (!k || !d.connected || d.error || !d.metrics?.mrr) return;
@@ -4154,6 +4173,59 @@ async function loadChecklist() {
   };
 }
 
+// ---------- YouTube (Orvix Grid channel) ----------
+const YT = 'https://www.youtube.com/@orvixgrid';
+const YT_SRC = { YT_SEARCH: 'YouTube search', RELATED_VIDEO: 'Suggested videos', SUGGESTED: 'Suggested videos', BROWSE: 'Browse (home & feeds)', YT_OTHER_PAGE: 'Other YouTube pages', EXT_URL: 'Other websites', NO_LINK_OTHER: 'Direct or unknown', NO_LINK_EMBEDDED: 'Embedded players', PLAYLIST: 'Playlists', YT_PLAYLIST_PAGE: 'Playlist pages', SUBSCRIBER: 'Subscriptions', YT_CHANNEL: 'Channel pages', NOTIFICATION: 'Notifications', SHORTS: 'Shorts feed', END_SCREEN: 'End screens', ANNOTATION: 'Cards', CAMPAIGN_CARD: 'Campaign cards', ADVERTISING: 'YouTube ads', HASHTAGS: 'Hashtag pages', SOUND_PAGE: 'Sound pages', LIVE_REDIRECT: 'Live redirects', VIDEO_REMIXES: 'Remixes', PRODUCT_PAGE: 'Product pages', IMMERSIVE_LIVE: 'Live feed' };
+const YT_DEV = { MOBILE: 'Phone', DESKTOP: 'Computer', TABLET: 'Tablet', TV: 'TV', GAME_CONSOLE: 'Game console', UNKNOWN_PLATFORM: 'Unknown' };
+const ytCountry = (c) => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(c) || c; } catch { return c; } };
+const ytPretty = (k) => k.toLowerCase().replace(/_/g, ' ').replace(/^./, (x) => x.toUpperCase());
+const ytNum = (n) => (n == null ? '—' : Number(n).toLocaleString());
+const ytHours = (min) => { const h = min / 60; return h >= 100 ? Math.round(h).toLocaleString() : h.toFixed(1); };
+const ytDur = (s) => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s || '') || []; const h = +(m[1] || 0), mi = +(m[2] || 0), se = +(m[3] || 0); return h ? `${h}:${String(mi).padStart(2, '0')}:${String(se).padStart(2, '0')}` : `${mi}:${String(se).padStart(2, '0')}`; };
+const ytSecs = (s) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.round(s % 60)}s` : `${Math.round(s)}s`);
+// Partner Program bars: 1,000 subscribers and public watch hours in the last 365 days (4,000; 8,000 from Feb 1, 2027).
+function yppHtml(d, compact) {
+  const subs = d.basic?.channel?.subscribers, hasHours = d.detail?.connected && !d.detail?.error;
+  const hours = hasHours ? d.detail.ypp_minutes / 60 : null, y = d.ypp;
+  const bar = (label, val, target, unit, missing) => {
+    const pct = val == null ? 0 : Math.min(100, (val / target) * 100);
+    return `<div style="margin-top:${compact ? 8 : 12}px"><div class="kr" style="align-items:baseline"><span>${label}</span><span class="ks">${val == null ? missing : `<b style="color:var(--ink)">${unit === 'h' ? ytHours(val * 60) : ytNum(val)}</b> of ${target.toLocaleString()}${unit === 'h' ? ' h' : ''} · ${Math.floor(pct)}%`}</span></div><div class="prog" style="margin-top:6px"><i style="width:${pct}%;${pct >= 100 ? '' : 'background:linear-gradient(90deg,#E5484D,#C2342F)'}"></i></div></div>`;
+  };
+  const later = new Date() < new Date(y.hours_target_from + 'T00:00:00Z');
+  return bar('Subscribers', subs, y.subs_target, '', d.basic?.connected === false ? 'add the API key' : 'hidden on the channel')
+    + bar('Watch hours · last 365 days', hours, y.hours_target, 'h', 'connect YouTube Analytics')
+    + (compact ? '' : `<p class="note" style="margin-top:10px">YouTube Partner Program: ${y.subs_target.toLocaleString()} subscribers and ${y.hours_target.toLocaleString()} public watch hours in the last 365 days.${later ? ` From Feb 1, 2027 the hours target becomes ${y.next_hours_target.toLocaleString()}.` : ''} Hours here are long videos only (Shorts don't count)${hasHours && !d.detail.ypp_exact ? ', but YouTube didn’t split out Shorts this time, so this may count a little high' : ''}; YouTube Studio's Earn tab has the official number.</p>`);
+}
+function youtubeHtml(d, days) {
+  const b = d.basic, x = d.detail;
+  let h = '';
+  if (b?.connected === false && x?.connected === false) return connectBox('youtube');
+  if (b?.error) h += `<div class="muted">${esc(b.error)}</div>`;
+  if (b?.channel) {
+    const c = b.channel;
+    h += `<div class="mgrid"><div class="mcell"><span>Subscribers</span><b>${c.subscribers == null ? 'Hidden' : ytNum(c.subscribers)}</b></div><div class="mcell"><span>Total views</span><b>${ytNum(c.views)}</b></div><div class="mcell"><span>Videos</span><b>${ytNum(c.videos)}</b></div>`
+      + (x?.connected && !x.error ? `<div class="mcell"><span>Watch hours · ${days} d</span><b>${ytHours(x.minutes)}</b></div><div class="mcell"><span>Avg. view</span><b>${ytSecs(x.avg_seconds)}</b></div><div class="mcell"><span>Subs · ${days} d</span><b>${x.subs_gained - x.subs_lost >= 0 ? '+' : ''}${x.subs_gained - x.subs_lost}</b></div>` : '')
+      + `</div>`;
+  }
+  h += `<h4 style="margin-top:18px">Partner Program</h4>${yppHtml(d, false)}`;
+  if (b?.videos?.length) {
+    h += `<h4 style="margin-top:18px">Videos</h4><div class="ytv">${b.videos.map((v) => `<a class="ytrow" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">
+      ${v.thumbnail ? `<img src="${esc(v.thumbnail)}" alt="" loading="lazy">` : '<span class="ytimg"></span>'}
+      <div class="main"><b>${esc(v.title)}</b><span>${esc(day(v.published))} · ${ytDur(v.duration)}${v.privacy !== 'public' ? ` · ${esc(v.privacy)}` : ''}</span></div>
+      <div class="ytn"><span><b>${ytNum(v.views)}</b> views</span><span><b>${ytNum(v.likes)}</b> likes</span><span><b>${ytNum(v.comments)}</b> comments</span></div></a>`).join('')}</div>`;
+  } else if (b?.connected) h += `<p class="note">No public videos found yet.</p>`;
+  if (x?.connected === false) h += `<h4 style="margin-top:18px">Watch time, traffic, countries and devices</h4>${b?.connected === false ? '' : connectBox('youtube')}`;
+  else if (x?.error) h += `<div class="muted" style="margin-top:14px">${esc(x.error)}</div>`;
+  else if (x) {
+    const bars = (rows, key, names, color, fmt) => { const m = Math.max(1, ...rows.map((r) => r.views)); return rows.length ? rows.map((r) => barRow(esc(fmt ? fmt(r[key]) : names?.[r[key]] || ytPretty(r[key])), r.views, m, color, `${ytHours(r.minutes)} h watched`)).join('') : '<div class="muted">None yet</div>'; };
+    h += `<div class="hero-chart" id="i-yt-chart" style="margin-top:16px"></div>
+      <div class="grid2" style="margin-top:14px"><div><h4>Traffic sources</h4>${bars(x.sources, 'source', YT_SRC, '#E5484D')}</div><div><h4>Countries</h4>${bars(x.countries, 'country', null, '#4F8FE0', ytCountry)}</div></div>
+      <div class="grid2" style="margin-top:14px"><div><h4>Devices</h4>${bars(x.devices, 'device', YT_DEV, '#9A7BF0')}</div><div><h4>Engagement · ${days} d</h4><div class="mgrid"><div class="mcell"><span>Views</span><b>${ytNum(x.views)}</b></div><div class="mcell"><span>Likes</span><b>${ytNum(x.likes)}</b></div><div class="mcell"><span>Comments</span><b>${ytNum(x.comments)}</b></div></div></div></div>
+      <p class="note">YouTube Analytics runs 2–3 days behind.</p>`;
+  }
+  return h + `<p class="note"><a href="${YT}" target="_blank" rel="noopener" style="color:var(--ink-2)">Open @orvixgrid on YouTube ↗</a> · <a href="https://studio.youtube.com/channel/${esc(d.channel_id)}/analytics" target="_blank" rel="noopener" style="color:var(--ink-2)">YouTube Studio ↗</a></p>`;
+}
+
 // ---------- Insights ----------
 async function insightsPage(days = insightsPage.days || 30) {
   insightsPage.days = days;
@@ -4178,6 +4250,7 @@ async function insightsPage(days = insightsPage.days || 30) {
 
     <div class="ins-app" style="--acc:#1A7FB0"><img src="icon-grid.png" alt=""><div><h2>Orvix Grid</h2><span>Star Citizen companion · app and orvixgrid.com</span></div></div>
     <section class="panel"><h3>Players</h3><div class="sub" id="i-gp-sub">Last ${days} days</div><div id="i-gp"><div class="muted">Loading…</div></div></section>
+    <section class="panel" style="margin-top:18px"><h3>YouTube</h3><div class="sub">@orvixgrid · last ${days} days</div><div id="i-yt"><div class="muted">Loading…</div></div></section>
     <div class="grid2" style="margin-top:18px">
       <section class="panel"><h3>Uptime</h3><div class="sub">Checked every 10 minutes · last 30 days</div><div id="i-up-g"><div class="muted">Loading…</div></div></section>
       <section class="panel"><h3>Google search</h3><div class="sub">orvixgrid.com on Google · last 4 weeks</div><div id="i-gsc-g"><div class="muted">Loading…</div></div></section>
@@ -4250,6 +4323,15 @@ async function insightsPage(days = insightsPage.days || 30) {
       <h3 style="font-size:17px;margin-top:14px">Reviews ${d.rating ? `<span class="count">★ ${d.rating}</span>` : ''}</h3>
       ${(d.reviews || []).length ? d.reviews.slice(0, 5).map((r) => `<div class="rv"><span class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span> <b>${esc(r.title || '')}</b>
         <div class="muted" style="font-size:13px">${esc(r.nickname || '')} · ${esc(r.territory || '')} · ${esc(ago(r.at))}</div><div style="font-size:14px;margin-top:4px">${esc(r.body)}</div></div>`).join('') : '<div class="muted" style="margin-top:6px">No reviews yet.</div>'}`;
+  });
+
+  outside('youtube', false, { days }).then((d) => {
+    const el = $('#i-yt'); if (!el) return;
+    if (d.down) { el.innerHTML = '<div class="muted">Not set up yet.</div>'; return; }
+    if (d.error && !d.basic) { el.innerHTML = `<div class="muted">${esc(d.error)}</div>`; return; }
+    el.innerHTML = youtubeHtml(d, days);
+    const x = d.detail;
+    if (x?.connected && !x.error && x.by_day?.length > 1) drawLines($('#i-yt-chart'), x.by_day.map((r) => ({ ...r, hours: Math.round((r.minutes / 60) * 10) / 10 })), [{ key: 'views', label: 'Views', color: '#E5484D', area: true }, { key: 'hours', label: 'Watch hours', color: '#9A7BF0', dashed: true }], { height: 170 });
   });
 
   outside('analytics', false, { days }).then((d) => {
