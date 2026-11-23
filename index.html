@@ -547,6 +547,7 @@
   .ckbar { height: 8px; border-radius: 99px; background: var(--card-2); overflow: hidden; margin: 4px 0 12px; } .ckbar i { display: block; height: 100%; background: var(--green); border-radius: 99px; }
   .ck-add { display: flex; gap: 8px; margin-top: 12px; } .ck-add input { flex: 1; min-width: 0; }
   .ov-row2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .ov-row4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 1100px) { .ov-row2 { grid-template-columns: 1fr; } }
   .stack { display: grid; gap: 16px; align-content: start; }
   .asc { display: flex; align-items: center; gap: 12px; } .asc .st { font-size: 20px; font-weight: 700; font-family: var(--display); }
@@ -1689,14 +1690,11 @@ async function home() {
       <section class="panel ov-acts"><div class="sec" style="margin-bottom:6px"><h3>Recent activity</h3><a class="muted" href="#/audit" style="color:var(--ink-2)">Audit log →</a></div><div id="acts"><div class="muted">Loading…</div></div></section>
       <section class="panel"><div class="sec" style="margin-bottom:6px"><h3>Systems</h3><a class="muted" href="#/health" style="color:var(--ink-2)">Details →</a></div><div class="chips" id="hl"><div class="muted">Checking…</div></div></section>
     </div>
-    <div class="ov-row2">
-      <section class="panel"><div class="sec" style="margin-bottom:2px"><h3>Launch checklist</h3><span class="muted" id="ck-count"></span></div><div id="ck"><div class="muted">Loading…</div></div></section>
-      <div class="stack">
-        <section class="panel"><div class="sec" style="margin-bottom:8px"><h3>App Store</h3><a class="muted" href="#/insights" style="color:var(--ink-2)">Insights →</a></div><div id="asc"><div class="muted">Checking Apple…</div></div></section>
-        <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Waitlist</h3><a class="muted" href="#/aero/waitlist" style="color:var(--ink-2)">See list →</a></div><div id="ov-wait"><div class="muted">Loading…</div></div></section>
-        <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Google Play testers</h3><a class="muted" href="#/aero/android" style="color:var(--ink-2)">Testers →</a></div><div id="andr"><div class="muted">Loading…</div></div></section>
-        <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>YouTube · @orvixgrid</h3><a class="muted" href="#/insights" style="color:var(--ink-2)">Insights →</a></div><div id="ov-yt"><div class="muted">Loading…</div></div></section>
-      </div>
+    <div class="ov-row2 ov-row4">
+      <section class="panel"><div class="sec" style="margin-bottom:8px"><h3>App Store</h3><a class="muted" href="#/insights" style="color:var(--ink-2)">Insights →</a></div><div id="asc"><div class="muted">Checking Apple…</div></div></section>
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Waitlist</h3><a class="muted" href="#/aero/waitlist" style="color:var(--ink-2)">See list →</a></div><div id="ov-wait"><div class="muted">Loading…</div></div></section>
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Google Play testers</h3><a class="muted" href="#/aero/android" style="color:var(--ink-2)">Testers →</a></div><div id="andr"><div class="muted">Loading…</div></div></section>
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>YouTube · @orvixgrid</h3><a class="muted" href="#/insights" style="color:var(--ink-2)">Insights →</a></div><div id="ov-yt"><div class="muted">Loading…</div></div></section>
     </div>`;
   overviewExtras();
   loadWaitlist(true).then((w) => { const el = $('#ov-wait'); if (el) el.innerHTML = `<div class="kr"><div><div class="kv" style="font-size:32px">${w.total}</div><div class="ks">${w.total === 1 ? 'person' : 'people'} on the orvixaero.com waitlist</div></div><span class="ks">${w.week ? '+' + w.week + ' this week' : 'No new signups this week'}</span></div>`; }).catch(() => { const el = $('#ov-wait'); if (el) el.innerHTML = '<div class="muted">Couldn’t load the waitlist.</div>'; });
@@ -4120,9 +4118,9 @@ const connectBox = (what) => ({
 }[what]);
 const RC_NAMES = { mrr: 'MRR', revenue: 'Revenue (28 days)', active_subscriptions: 'Active subscriptions', active_trials: 'Active trials', new_customers: 'New customers (28 days)', active_users: 'Active customers (28 days)' };
 
-// ---------- Overview extras: checklist, Apple, Android, MRR ----------
+// ---------- Overview extras: Apple, Android, YouTube, MRR ----------
+// (The launch checklist was for Orvix Aero 1.0 alone; taken off the Overview 2026-11-23.)
 async function overviewExtras() {
-  loadChecklist();
   sb.rpc('hub_insights', { p_days: 30 }).then(({ data }) => {
     const el = $('#andr'); if (!el) return;
     if (!data) { el.innerHTML = '<div class="muted">Not set up yet.</div>'; return; }
