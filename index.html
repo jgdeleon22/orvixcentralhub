@@ -1052,6 +1052,7 @@
       <a class="nav" data-nav="grid" href="#/grid"><img class="nimg" src="icon-grid.png" alt=""><span>Orvix Grid</span></a>
       <a class="nav" data-nav="family" href="#/family"><img class="nimg" src="icon-family.png" alt=""><span>Orvix Family</span></a>
       <a class="nav" data-nav="cabin" href="#/cabin"><img class="nimg" src="icon-cabin.png" alt=""><span>Orvix Cabin</span></a>
+      <a class="nav" data-nav="flyday" href="#/flyday"><img class="nimg" src="icon-flyday.png" alt=""><span>Flyday</span></a>
       <a class="nav" data-nav="deck" href="#/deck"><img class="nimg" src="icon-deck.png" alt=""><span>Orvix Deck</span></a>
     </nav>
     <div class="side-foot">
@@ -1146,6 +1147,7 @@
         <a class="sheet-item" data-nav="grid" href="#/grid" style="--c:#1A7FB0"><img class="ic" src="icon-grid.png" alt="">Orvix Grid</a>
         <a class="sheet-item" data-nav="family" href="#/family" style="--c:#13824B"><img class="ic" src="icon-family.png" alt="">Orvix Family</a>
         <a class="sheet-item" data-nav="cabin" href="#/cabin" style="--c:#AD6610"><img class="ic" src="icon-cabin.png" alt="">Orvix Cabin</a>
+        <a class="sheet-item" data-nav="flyday" href="#/flyday" style="--c:#368BFF"><img class="ic" src="icon-flyday.png" alt="">Flyday</a>
         <a class="sheet-item" data-nav="deck" href="#/deck" style="--c:#1A7FB0"><img class="ic" src="icon-deck.png" alt="">Orvix Deck</a>
       </div>
       <button class="sheet-out" id="sheet-out" type="button">Sign out</button>
@@ -1203,7 +1205,7 @@ function applyAccess() {
   document.querySelectorAll('.dev-only').forEach((el) => { el.hidden = !isDev; });
   document.querySelectorAll('.owner-only').forEach((el) => { el.hidden = !isOwner; });
   document.querySelectorAll('.ix-col').forEach((c) => { c.hidden = ![...c.querySelectorAll('a.nav')].some((a) => !a.hidden); });
-  const prods = document.querySelector('.ix-nav [data-mega="Products"]'); if (prods) prods.hidden = !['aero', 'grid', 'family', 'cabin', 'deck'].some(canSee);
+  const prods = document.querySelector('.ix-nav [data-mega="Products"]'); if (prods) prods.hidden = !['aero', 'grid', 'family', 'cabin', 'deck', 'flyday'].some(canSee);
   const sup = document.querySelector('.ix-nav a[href="#/support"]'); if (sup) sup.hidden = !canSee('support');
   const hl = document.querySelector('.ix-nav a[href="#/health"]'); if (hl) hl.hidden = !canSee('health');
 }
@@ -1425,6 +1427,7 @@ function route() {
   if (h.startsWith('#/grid')) return grid();
   if (h.startsWith('#/family')) return family();
   if (h.startsWith('#/cabin')) return cabin();
+  if (h.startsWith('#/flyday')) return flydayPage();
   if (h.startsWith('#/deck')) return deckPage();
   if (h.startsWith('#/health')) return healthPage();
   if (h.startsWith('#/users')) return usersPage(h.split('/')[2] || 'aero');
@@ -1491,7 +1494,7 @@ const IX_GROUPS = [
   { name: 'Support', c: '#0E8A4A', icon: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>', keys: ['support', 'inbox', 'announce', 'discord', 'gifts'] },
   { name: 'Admin', c: '#5D6F82', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>', keys: ['careers', 'audit', 'costs', 'releases', 'cityphotos', 'settings'] },
   { name: 'Business', c: '#6A4BC4', icon: '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5"/>', keys: ['company', 'revenue', 'ads', 'team'] },
-  { name: 'Products', c: '#0B2545', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/>', keys: ['aero', 'grid', 'family', 'cabin', 'deck'] },
+  { name: 'Products', c: '#0B2545', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/>', keys: ['aero', 'grid', 'family', 'cabin', 'deck', 'flyday'] },
   { name: 'Developer', c: '#0B63C5', icon: '<path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/>', keys: ['projects'] },
   { name: 'People', c: '#0B2545', icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M14.5 10h4M14.5 13h3"/>', keys: ['hr'] },
 ];
@@ -1513,6 +1516,7 @@ const IX_PRODUCTS = {
   grid: { c: '#0E8A4A', who: 'Star Citizen companion', d: 'Players, crews, ops and reports from orvixgrid.com.', st: ['Live', ''] },
   family: { c: '#0B63C5', who: "For pilots' families", d: 'Circles, live trips and landing alerts for families.', st: ['App Store', ''] },
   cabin: { c: '#5D6F82', who: 'For flight attendants', d: 'Testers, subscriptions and crew tools.', st: ['In testing', 'test'] },
+  flyday: { c: '#368BFF', who: 'For everyday travelers', d: 'Active phones, flights followed, what people use, and feedback.', st: ['In testing', 'test'] },
   deck: { c: '#1A7FB0', who: 'iPad EFB for pilots', d: 'Charts, moving map, logbook and pilot training. Testers and chart updates.', st: ['In testing', 'test'] },
 };
 (function buildProds() {
@@ -1683,6 +1687,12 @@ async function home() {
         <div class="p-stats"><div><span>Crew members</span><b id="pc-acc">–</b></div><div><span>Layover tips</span><b id="pc-tips">–</b></div><div><span>Subscribers</span><b id="pc-pay">–</b></div><div><span>Open bugs</span><b id="pc-bug">–</b></div></div>
         <footer><a class="btn btn-primary btn-small" href="#/cabin">Open admin →</a><a class="btn btn-ghost btn-small" href="#/users/cabin">Users</a><a class="btn btn-ghost btn-small" href="#/support" onclick="supApp = 'cabin'">Support</a></footer>
       </article>
+      <article class="prod2" style="--acc:#368BFF">
+        <header><img class="app-icon" src="icon-flyday.png" alt=""><div><h3>Flyday</h3><div class="tag2">Flight companion for everyday travelers</div></div><span class="pillst wait" id="flyday-status">Checking…</span></header>
+        <div class="p-today"><div><b id="py-today">–</b><span>phones today</span><div id="py-delta"></div></div><div class="p-spark" id="py-spark"></div></div>
+        <div class="p-stats"><div><span>Phones (30 days)</span><b id="py-30">–</b></div><div><span>Flights followed</span><b id="py-fl">–</b></div><div><span>New this week</span><b id="py-new">–</b></div><div><span>Open messages</span><b id="py-bug">–</b></div></div>
+        <footer><a class="btn btn-primary btn-small" href="#/flyday">Open admin →</a><a class="btn btn-ghost btn-small" href="#/support" onclick="supApp = 'flyday'">Support</a></footer>
+      </article>
     </div>
     <div class="ov-grid">
       <section class="panel ov-chart"><div class="sec" style="margin-bottom:6px"><h3>Daily users</h3><a class="muted" href="#/analytics" style="color:var(--ink-2)">Analytics →</a></div><div class="lines" id="ov-users"><div class="muted">Loading…</div></div></section>
@@ -1701,7 +1711,7 @@ async function home() {
 
   cache.daily = cache.daily || {};
   cache.apps = cache.apps || {};
-  const [ov, dl, g, inv, rs, ap, fam, cab, newMsgs, co] = await Promise.all([
+  const [ov, dl, g, inv, rs, ap, fam, cab, fly, newMsgs, co] = await Promise.all([
     loadOverview().catch((e) => ({ error: e })),
     cache.daily[14] ? Promise.resolve(cache.daily[14]) : sb.rpc('hub_daily', { p_days: 14 }).then((r) => (r.error ? null : (cache.daily[14] = r.data))),
     loadGridFull(14),
@@ -1710,6 +1720,7 @@ async function home() {
     cache.apps[14] ? Promise.resolve(cache.apps[14]) : sb.rpc('hub_daily_apps', { p_days: 14 }).then((r) => (r.error ? null : (cache.apps[14] = r.data))),
     sb.rpc('hub_family').then((r) => r.data || null, () => null),
     sb.rpc('hub_cabin').then((r) => r.data || null, () => null),
+    sb.rpc('hub_flyday', { p_days: 14 }).then((r) => r.data || null, () => null),
     inboxCount().catch(() => 0),
     getNote('company').catch(() => ({})),
   ]);
@@ -1764,6 +1775,12 @@ async function home() {
   $('#pf-today').textContent = last(fU); $('#pf-delta').innerHTML = deltaPill(last(fU), prev(fU)); $('#pf-spark').innerHTML = spark(fU, '#13824B', 220, 56);
   $('#pc-today').textContent = last(cU); $('#pc-delta').innerHTML = deltaPill(last(cU), prev(cU)); $('#pc-spark').innerHTML = spark(cU, '#AD6610', 220, 56);
   $('#pf-mem').textContent = nf(fam?.members); $('#pf-share').textContent = nf(fam?.pilots_sharing); $('#pf-msg').textContent = nf(fam?.messages_7d); $('#pf-bug').textContent = o ? nf(o.family_open_bugs) : '–';
+  {
+    const yU = (fly?.daily || []).map((r) => r.active);
+    const fs = $('#flyday-status'); if (fs) { fs.className = 'pillst ' + (fly ? 'ok' : 'wait'); fs.textContent = fly ? 'In testing' : 'No data'; }
+    $('#py-today').textContent = nf(fly?.today); $('#py-delta').innerHTML = fly ? deltaPill(fly.today, fly.yesterday) : ''; $('#py-spark').innerHTML = yU.length ? spark(yU, '#368BFF', 220, 56) : '';
+    $('#py-30').textContent = nf(fly?.active_30d); $('#py-fl').textContent = nf(fly?.flights_watched); $('#py-new').textContent = nf(fly?.new_7d); $('#py-bug').textContent = nf(fly?.feedback_open);
+  }
   $('#pc-acc').textContent = nf(cab?.accounts); $('#pc-tips').textContent = nf(cab?.tips); $('#pc-pay').textContent = nf(cab?.plans); $('#pc-bug').textContent = o ? nf(o.cabin_open_bugs) : '–';
 
   // Daily users chart: every app.
@@ -1784,6 +1801,7 @@ async function home() {
     o && o.family_chat_reports ? [IC.msg, '#F2B33D', `${o.family_chat_reports} reported Family chat message${o.family_chat_reports > 1 ? 's' : ''} this week`, 'Check what was reported', '#/family'] : null,
     o && o.cabin_open_bugs ? [IC.bug, '#D0393F', `${o.cabin_open_bugs} open Orvix Cabin bug${o.cabin_open_bugs > 1 ? 's' : ''}`, 'Reported in the app', '#/support'] : null,
     o && o.cabin_open_other ? [IC.msg, '#F2B33D', `${o.cabin_open_other} Orvix Cabin idea${o.cabin_open_other > 1 ? 's' : ''} or message${o.cabin_open_other > 1 ? 's' : ''} to answer`, 'Waiting for a reply', '#/support'] : null,
+    fly && fly.feedback_open ? [IC.bug, '#368BFF', `${fly.feedback_open} open Flyday message${fly.feedback_open > 1 ? 's' : ''}`, 'Bug reports and ideas from the app', '#/support'] : null,
     o && o.cabin_tip_reports ? [IC.msg, '#F2B33D', `${o.cabin_tip_reports} reported layover tip${o.cabin_tip_reports > 1 ? 's' : ''} this week`, 'Check what was reported', '#/cabin'] : null,
     gOk && g.open_bugs ? [IC.bug, '#D0393F', `${g.open_bugs} open Orvix Grid bug${g.open_bugs > 1 ? 's' : ''}`, 'Reported in the app', '#/support'] : null,
     weekReports ? [IC.msg, '#F2B33D', `${weekReports} Orvix Grid player report${weekReports > 1 ? 's' : ''} this week`, 'Crew posts or members flagged', '#/support'] : null,
@@ -2644,6 +2662,7 @@ const APPS = {
   family: { name: 'Orvix Family', icon: 'icon-family.png', c: '#9A7BF0' },
   cabin: { name: 'Orvix Cabin', icon: 'icon-cabin.png', c: '#AD6610' },
   deck: { name: 'Orvix Deck', icon: 'icon-deck.png', c: '#0E8A9A' },
+  flyday: { name: 'Flyday', icon: 'icon-flyday.png', c: '#368BFF' },
   grid: { name: 'Orvix Grid', icon: 'icon-grid.png', c: '#4F8FE0' },
 };
 const appBadge = (k) => `<span class="appb" style="--c:${APPS[k].c}"><img src="${APPS[k].icon}" alt="">${APPS[k].name}</span>`;
@@ -2663,7 +2682,8 @@ async function supportPage() {
   if (!$('#pane')) return;
   const gOk = g && g.connected;
   const byApp = {
-    aero: f.filter((r) => !['family', 'cabin', 'deck'].includes(r.app)),
+    aero: f.filter((r) => !['family', 'cabin', 'deck', 'flyday'].includes(r.app)),
+    flyday: f.filter((r) => r.app === 'flyday'),
     family: f.filter((r) => r.app === 'family'),
     cabin: f.filter((r) => r.app === 'cabin'),
     deck: f.filter((r) => r.app === 'deck'),
@@ -2674,22 +2694,22 @@ async function supportPage() {
   // The app cards: open reports per app (bugs / ideas), and All apps.
   const openOf = (list) => list.filter((r) => OPEN.has(r.status));
   const tally = (list) => { const o = openOf(list); return { n: o.length, bug: o.filter((r) => r.kind === 'bug').length, idea: o.filter((r) => r.kind === 'idea').length }; };
-  const t = { aero: tally(byApp.aero), family: tally(byApp.family), cabin: tally(byApp.cabin), deck: tally(byApp.deck), grid: tally(byApp.grid) };
-  const allN = t.aero.n + t.family.n + t.cabin.n + t.deck.n + t.grid.n + players.length;
+  const t = { aero: tally(byApp.aero), family: tally(byApp.family), cabin: tally(byApp.cabin), deck: tally(byApp.deck), flyday: tally(byApp.flyday), grid: tally(byApp.grid) };
+  const allN = t.aero.n + t.family.n + t.cabin.n + t.deck.n + t.flyday.n + t.grid.n + players.length;
   const card = (k, name, icon, c, x, extra = '') => `<button class="appc ${supApp === k ? 'on' : ''}" data-app="${k}" style="--c:${c}">
       <div class="ah">${icon}<b>${name}</b></div>
       <div class="an"><strong>${x.n}</strong><span>open</span></div>
       <div class="ab">${x.bug ? `<i class="bug">${x.bug} bug${x.bug > 1 ? 's' : ''}</i>` : ''}${x.idea ? `<i class="idea">${x.idea} idea${x.idea > 1 ? 's' : ''}</i>` : ''}${extra}${!x.n && !extra ? '<i>All clear</i>' : ''}</div></button>`;
   $('#sup-cards').innerHTML =
-    card('all', 'All apps', `<span class="aic">${INBOX_IC}</span>`, '#F2F6FA', { n: allN, bug: t.aero.bug + t.family.bug + t.cabin.bug + t.deck.bug + t.grid.bug, idea: t.aero.idea + t.family.idea + t.cabin.idea + t.deck.idea + t.grid.idea }) +
-    ['aero', 'family', 'cabin', 'deck', 'grid'].map((k) => card(k, APPS[k].name, `<img src="${APPS[k].icon}" alt="">`, APPS[k].c, k === 'grid' ? { ...t.grid, n: t.grid.n + players.length } : t[k],
+    card('all', 'All apps', `<span class="aic">${INBOX_IC}</span>`, '#F2F6FA', { n: allN, bug: t.aero.bug + t.family.bug + t.cabin.bug + t.deck.bug + t.flyday.bug + t.grid.bug, idea: t.aero.idea + t.family.idea + t.cabin.idea + t.deck.idea + t.flyday.idea + t.grid.idea }) +
+    ['aero', 'family', 'cabin', 'deck', 'flyday', 'grid'].map((k) => card(k, APPS[k].name, `<img src="${APPS[k].icon}" alt="">`, APPS[k].c, k === 'grid' ? { ...t.grid, n: t.grid.n + players.length } : t[k],
       k === 'grid' && players.length ? `<i>${players.length} player report${players.length > 1 ? 's' : ''}</i>` : '')).join('');
   $('#sup-cards').querySelectorAll('[data-app]').forEach((b) => b.onclick = () => { supApp = b.dataset.app; supportPage(); });
 
   // Reports for the chosen app, then the status / type / search filters.
   const pick = (k) => supApp === 'all' || supApp === k;
   const q = bugFilter.q.toLowerCase();
-  const fb = [...(pick('aero') ? byApp.aero.map((r) => ['aero', r]) : []), ...(pick('family') ? byApp.family.map((r) => ['family', r]) : []), ...(pick('cabin') ? byApp.cabin.map((r) => ['cabin', r]) : []), ...(pick('deck') ? byApp.deck.map((r) => ['deck', r]) : []), ...(pick('grid') ? byApp.grid.map((r) => ['grid', r]) : [])];
+  const fb = [...(pick('aero') ? byApp.aero.map((r) => ['aero', r]) : []), ...(pick('family') ? byApp.family.map((r) => ['family', r]) : []), ...(pick('cabin') ? byApp.cabin.map((r) => ['cabin', r]) : []), ...(pick('deck') ? byApp.deck.map((r) => ['deck', r]) : []), ...(pick('flyday') ? byApp.flyday.map((r) => ['flyday', r]) : []), ...(pick('grid') ? byApp.grid.map((r) => ['grid', r]) : [])];
   const showOk = (r) => bugFilter.show === 'all' || (bugFilter.show === 'open' ? OPEN.has(r.status) : !OPEN.has(r.status));
   const kindOk = (r) => bugFilter.kind === 'all' || r.kind === bugFilter.kind;
   const qOk = (r) => !q || `${r.message} ${r.email} ${r.reply} ${r.id}`.toLowerCase().includes(q);
@@ -4716,6 +4736,43 @@ async function family() {
 }
 
 // ---------- Orvix Cabin (flight attendants) ----------
+async function flydayPage() {
+  crumb('<span>Flyday</span><i>/</i><b>Overview</b>'); setNav('flyday');
+  $('#view').innerHTML = `
+    <div class="page-title"><div style="display:flex;align-items:center;gap:14px"><img class="app-icon" src="icon-flyday.png" alt="" style="width:52px;height:52px;border-radius:12px"><div><h1>Flyday</h1><div class="muted">Flight companion for everyday travelers · no accounts, so phones are counted by a random ID</div></div></div><a class="btn btn-ghost btn-small" href="https://expo.dev/accounts/jgdeleon22/projects/flyday" target="_blank" rel="noopener">Expo ↗</a></div>
+    <div id="ypane"><div class="muted">Loading…</div></div>`;
+  const { data: f, error } = await sb.rpc('hub_flyday', { p_days: 30 });
+  const pane = $('#ypane'); if (!pane) return;
+  if (error) { pane.innerHTML = `<div class="empty">Couldn’t load Flyday: ${esc(failMsg(error))}</div>`; return; }
+  const n = (v) => Number(v || 0).toLocaleString();
+  const tile = (icon, c, label, value, sub) => `<div class="tile" style="--c:${c}"><div class="ti">${icon}</div><div style="min-width:0"><div class="tl">${label}</div><div class="tv">${value}</div><div class="ts">${sub}</div></div></div>`;
+  const USE = [['flight', 'Flight lookups'], ['route', 'From / To searches'], ['add_trip', 'Flights added'], ['share', 'Flights shared'], ['ask', 'Travel helper questions'], ['airports', 'Airport weather & delays'], ['delays', 'U.S. delay list'], ['inside', 'Inside-the-airport maps'], ['sights', 'Things to see'], ['outlook', '5-day forecasts'], ['forecast', 'Landing forecasts'], ['plane', 'Your plane checks'], ['news', 'News loads']];
+  const u = f.usage || {}, ut = f.usage_today || {};
+  const useRows = USE.filter(([k]) => u[k] || ut[k]).map(([k, label]) => `<div class="act"><span class="ai" style="--c:#368BFF">${IC.active}</span><div class="at"><b>${esc(label)}</b><span>${n(ut[k])} today · ${n(u[k])} in 7 days</span></div></div>`).join('') || '<div class="muted">Nothing yet. Counts start as phones update to the new version.</div>';
+  const vers = (f.versions || []).map((v) => `<div class="act"><span class="ai" style="--c:var(--green)">${IC.phone}</span><div class="at"><b>${esc(v.version || '?')} (${esc(v.build || '?')})</b><span>${n(v.phones)} phone${v.phones === 1 ? '' : 's'} · update ${esc((v.update_id || 'embedded').slice(0, 8))}</span></div></div>`).join('') || '<div class="muted">No phones yet.</div>';
+  pane.innerHTML = `
+    <div class="tiles">
+      ${tile(IC.active, 'var(--blue)', 'Phones today', n(f.today), `${n(f.yesterday)} yesterday`)}
+      ${tile(IC.users, 'var(--green)', 'Active phones', n(f.active_7d), `this week · ${n(f.active_30d)} in 30 days`)}
+      ${tile(IC.phone, 'var(--violet)', 'All phones', n(f.phones), `${n(f.new_7d)} new this week`)}
+      ${tile(IC.msg, 'var(--orange)', 'Flights followed', n(f.flights_watched), `${n(f.alerts_phones)} phone${f.alerts_phones === 1 ? '' : 's'} with flight alerts on`)}
+    </div>
+    <div class="lower" style="grid-template-columns:1.25fr 1fr">
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Phones using Flyday</h3><span class="muted">Last 30 days</span></div><div class="lines" id="ychart"></div></section>
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>At a glance</h3></div>
+        <a class="act" href="#/support" onclick="supApp = 'flyday'" style="color:inherit;text-decoration:none"><span class="ai" style="--c:${f.feedback_open ? '#D0393F' : 'var(--ink-3)'}">${IC.bug}</span><div class="at"><b>${n(f.feedback_open)} open message${f.feedback_open === 1 ? '' : 's'}</b><span>Bug reports and ideas from Settings → Send feedback · open in Support</span></div></a>
+        <a class="act" href="https://orvixstudios.net/f.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="ai" style="--c:var(--blue)">${IC.key}</span><div class="at"><b>Shared flight page</b><span>orvixstudios.net/f.html ↗</span></div></a>
+      </section>
+    </div>
+    <div class="lower" style="grid-template-columns:1fr 1fr">
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>What people use</h3><span class="muted">Today and last 7 days</span></div>${useRows}</section>
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Versions in use</h3><span class="muted">Last 30 days</span></div>${vers}</section>
+    </div>
+    <p class="note">A phone counts once a day when Flyday opens. It's a random ID made on the phone, never linked to a name, email or Apple ID. Replies you write in Support show up in the app under Send feedback.</p>`;
+  const rows = (f.daily || []).map((r) => ({ day: r.day, active: r.active, joined: r.joined }));
+  if (rows.length) drawLines($('#ychart'), rows, [{ key: 'active', label: 'Phones that opened Flyday', color: '#368BFF', area: true }, { key: 'joined', label: 'New phones', color: '#13824B' }], { height: 230 });
+}
+
 async function cabin() {
   crumb('<span>Orvix Cabin</span><i>/</i><b>Overview</b>'); setNav('cabin');
   $('#view').innerHTML = `
