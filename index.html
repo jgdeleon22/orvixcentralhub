@@ -1052,7 +1052,7 @@
       <a class="nav" data-nav="grid" href="#/grid"><img class="nimg" src="icon-grid.png" alt=""><span>Orvix Grid</span></a>
       <a class="nav" data-nav="family" href="#/family"><img class="nimg" src="icon-family.png" alt=""><span>Orvix Family</span></a>
       <a class="nav" data-nav="cabin" href="#/cabin"><img class="nimg" src="icon-cabin.png" alt=""><span>Orvix Cabin</span></a>
-      <a class="nav" data-nav="flyday" href="#/flyday"><img class="nimg" src="icon-flyday.png" alt=""><span>Flyday</span></a>
+      <a class="nav" data-nav="flyday" href="#/flyday"><img class="nimg" src="icon-flyday.png" alt=""><span>Jetpal</span></a>
       <a class="nav" data-nav="deck" href="#/deck"><img class="nimg" src="icon-deck.png" alt=""><span>Orvix Deck</span></a>
     </nav>
     <div class="side-foot">
@@ -1147,7 +1147,7 @@
         <a class="sheet-item" data-nav="grid" href="#/grid" style="--c:#1A7FB0"><img class="ic" src="icon-grid.png" alt="">Orvix Grid</a>
         <a class="sheet-item" data-nav="family" href="#/family" style="--c:#13824B"><img class="ic" src="icon-family.png" alt="">Orvix Family</a>
         <a class="sheet-item" data-nav="cabin" href="#/cabin" style="--c:#AD6610"><img class="ic" src="icon-cabin.png" alt="">Orvix Cabin</a>
-        <a class="sheet-item" data-nav="flyday" href="#/flyday" style="--c:#368BFF"><img class="ic" src="icon-flyday.png" alt="">Flyday</a>
+        <a class="sheet-item" data-nav="flyday" href="#/flyday" style="--c:#368BFF"><img class="ic" src="icon-flyday.png" alt="">Jetpal</a>
         <a class="sheet-item" data-nav="deck" href="#/deck" style="--c:#1A7FB0"><img class="ic" src="icon-deck.png" alt="">Orvix Deck</a>
       </div>
       <button class="sheet-out" id="sheet-out" type="button">Sign out</button>
@@ -1688,7 +1688,7 @@ async function home() {
         <footer><a class="btn btn-primary btn-small" href="#/cabin">Open admin →</a><a class="btn btn-ghost btn-small" href="#/users/cabin">Users</a><a class="btn btn-ghost btn-small" href="#/support" onclick="supApp = 'cabin'">Support</a></footer>
       </article>
       <article class="prod2" style="--acc:#368BFF">
-        <header><img class="app-icon" src="icon-flyday.png" alt=""><div><h3>Flyday</h3><div class="tag2">Flight companion for everyday travelers</div></div><span class="pillst wait" id="flyday-status">Checking…</span></header>
+        <header><img class="app-icon" src="icon-flyday.png" alt=""><div><h3>Jetpal</h3><div class="tag2">Flight companion for everyday travelers</div></div><span class="pillst wait" id="flyday-status">Checking…</span></header>
         <div class="p-today"><div><b id="py-today">–</b><span>phones today</span><div id="py-delta"></div></div><div class="p-spark" id="py-spark"></div></div>
         <div class="p-stats"><div><span>Phones (30 days)</span><b id="py-30">–</b></div><div><span>Flights followed</span><b id="py-fl">–</b></div><div><span>New this week</span><b id="py-new">–</b></div><div><span>Open messages</span><b id="py-bug">–</b></div></div>
         <footer><a class="btn btn-primary btn-small" href="#/flyday">Open admin →</a><a class="btn btn-ghost btn-small" href="#/support" onclick="supApp = 'flyday'">Support</a></footer>
@@ -1801,7 +1801,7 @@ async function home() {
     o && o.family_chat_reports ? [IC.msg, '#F2B33D', `${o.family_chat_reports} reported Family chat message${o.family_chat_reports > 1 ? 's' : ''} this week`, 'Check what was reported', '#/family'] : null,
     o && o.cabin_open_bugs ? [IC.bug, '#D0393F', `${o.cabin_open_bugs} open Orvix Cabin bug${o.cabin_open_bugs > 1 ? 's' : ''}`, 'Reported in the app', '#/support'] : null,
     o && o.cabin_open_other ? [IC.msg, '#F2B33D', `${o.cabin_open_other} Orvix Cabin idea${o.cabin_open_other > 1 ? 's' : ''} or message${o.cabin_open_other > 1 ? 's' : ''} to answer`, 'Waiting for a reply', '#/support'] : null,
-    fly && fly.feedback_open ? [IC.bug, '#368BFF', `${fly.feedback_open} open Flyday message${fly.feedback_open > 1 ? 's' : ''}`, 'Bug reports and ideas from the app', '#/support'] : null,
+    fly && fly.feedback_open ? [IC.bug, '#368BFF', `${fly.feedback_open} open Jetpal message${fly.feedback_open > 1 ? 's' : ''}`, 'Bug reports and ideas from the app', '#/support'] : null,
     o && o.cabin_tip_reports ? [IC.msg, '#F2B33D', `${o.cabin_tip_reports} reported layover tip${o.cabin_tip_reports > 1 ? 's' : ''} this week`, 'Check what was reported', '#/cabin'] : null,
     gOk && g.open_bugs ? [IC.bug, '#D0393F', `${g.open_bugs} open Orvix Grid bug${g.open_bugs > 1 ? 's' : ''}`, 'Reported in the app', '#/support'] : null,
     weekReports ? [IC.msg, '#F2B33D', `${weekReports} Orvix Grid player report${weekReports > 1 ? 's' : ''} this week`, 'Crew posts or members flagged', '#/support'] : null,
@@ -2662,7 +2662,7 @@ const APPS = {
   family: { name: 'Orvix Family', icon: 'icon-family.png', c: '#9A7BF0' },
   cabin: { name: 'Orvix Cabin', icon: 'icon-cabin.png', c: '#AD6610' },
   deck: { name: 'Orvix Deck', icon: 'icon-deck.png', c: '#0E8A9A' },
-  flyday: { name: 'Flyday', icon: 'icon-flyday.png', c: '#368BFF' },
+  flyday: { name: 'Jetpal', icon: 'icon-flyday.png', c: '#368BFF' },
   grid: { name: 'Orvix Grid', icon: 'icon-grid.png', c: '#4F8FE0' },
 };
 const appBadge = (k) => `<span class="appb" style="--c:${APPS[k].c}"><img src="${APPS[k].icon}" alt="">${APPS[k].name}</span>`;
@@ -4737,13 +4737,13 @@ async function family() {
 
 // ---------- Orvix Cabin (flight attendants) ----------
 async function flydayPage() {
-  crumb('<span>Flyday</span><i>/</i><b>Overview</b>'); setNav('flyday');
+  crumb('<span>Jetpal</span><i>/</i><b>Overview</b>'); setNav('flyday');
   $('#view').innerHTML = `
-    <div class="page-title"><div style="display:flex;align-items:center;gap:14px"><img class="app-icon" src="icon-flyday.png" alt="" style="width:52px;height:52px;border-radius:12px"><div><h1>Flyday</h1><div class="muted">Flight companion for everyday travelers · no accounts, so phones are counted by a random ID</div></div></div><a class="btn btn-ghost btn-small" href="https://expo.dev/accounts/jgdeleon22/projects/flyday" target="_blank" rel="noopener">Expo ↗</a></div>
+    <div class="page-title"><div style="display:flex;align-items:center;gap:14px"><img class="app-icon" src="icon-flyday.png" alt="" style="width:52px;height:52px;border-radius:12px"><div><h1>Jetpal</h1><div class="muted">Flight companion for everyday travelers · no accounts, so phones are counted by a random ID</div></div></div><a class="btn btn-ghost btn-small" href="https://expo.dev/accounts/jgdeleon22/projects/flyday" target="_blank" rel="noopener">Expo ↗</a></div>
     <div id="ypane"><div class="muted">Loading…</div></div>`;
   const { data: f, error } = await sb.rpc('hub_flyday', { p_days: 30 });
   const pane = $('#ypane'); if (!pane) return;
-  if (error) { pane.innerHTML = `<div class="empty">Couldn’t load Flyday: ${esc(failMsg(error))}</div>`; return; }
+  if (error) { pane.innerHTML = `<div class="empty">Couldn’t load Jetpal: ${esc(failMsg(error))}</div>`; return; }
   const n = (v) => Number(v || 0).toLocaleString();
   const tile = (icon, c, label, value, sub) => `<div class="tile" style="--c:${c}"><div class="ti">${icon}</div><div style="min-width:0"><div class="tl">${label}</div><div class="tv">${value}</div><div class="ts">${sub}</div></div></div>`;
   const USE = [['flight', 'Flight lookups'], ['route', 'From / To searches'], ['add_trip', 'Flights added'], ['share', 'Flights shared'], ['ask', 'Travel helper questions'], ['airports', 'Airport weather & delays'], ['delays', 'U.S. delay list'], ['inside', 'Inside-the-airport maps'], ['sights', 'Things to see'], ['outlook', '5-day forecasts'], ['forecast', 'Landing forecasts'], ['plane', 'Your plane checks'], ['news', 'News loads']];
@@ -4758,7 +4758,7 @@ async function flydayPage() {
       ${tile(IC.msg, 'var(--orange)', 'Flights followed', n(f.flights_watched), `${n(f.alerts_phones)} phone${f.alerts_phones === 1 ? '' : 's'} with flight alerts on`)}
     </div>
     <div class="lower" style="grid-template-columns:1.25fr 1fr">
-      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Phones using Flyday</h3><span class="muted">Last 30 days</span></div><div class="lines" id="ychart"></div></section>
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Phones using Jetpal</h3><span class="muted">Last 30 days</span></div><div class="lines" id="ychart"></div></section>
       <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>At a glance</h3></div>
         <a class="act" href="#/support" onclick="supApp = 'flyday'" style="color:inherit;text-decoration:none"><span class="ai" style="--c:${f.feedback_open ? '#D0393F' : 'var(--ink-3)'}">${IC.bug}</span><div class="at"><b>${n(f.feedback_open)} open message${f.feedback_open === 1 ? '' : 's'}</b><span>Bug reports and ideas from Settings → Send feedback · open in Support</span></div></a>
         <a class="act" href="https://orvixstudios.net/f.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="ai" style="--c:var(--blue)">${IC.key}</span><div class="at"><b>Shared flight page</b><span>orvixstudios.net/f.html ↗</span></div></a>
@@ -4768,9 +4768,9 @@ async function flydayPage() {
       <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>What people use</h3><span class="muted">Today and last 7 days</span></div>${useRows}</section>
       <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Versions in use</h3><span class="muted">Last 30 days</span></div>${vers}</section>
     </div>
-    <p class="note">A phone counts once a day when Flyday opens. It's a random ID made on the phone, never linked to a name, email or Apple ID. Replies you write in Support show up in the app under Send feedback.</p>`;
+    <p class="note">A phone counts once a day when Jetpal opens. It's a random ID made on the phone, never linked to a name, email or Apple ID. Replies you write in Support show up in the app under Send feedback.</p>`;
   const rows = (f.daily || []).map((r) => ({ day: r.day, active: r.active, joined: r.joined }));
-  if (rows.length) drawLines($('#ychart'), rows, [{ key: 'active', label: 'Phones that opened Flyday', color: '#368BFF', area: true }, { key: 'joined', label: 'New phones', color: '#13824B' }], { height: 230 });
+  if (rows.length) drawLines($('#ychart'), rows, [{ key: 'active', label: 'Phones that opened Jetpal', color: '#368BFF', area: true }, { key: 'joined', label: 'New phones', color: '#13824B' }], { height: 230 });
 }
 
 async function cabin() {
