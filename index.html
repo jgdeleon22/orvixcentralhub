@@ -1731,7 +1731,7 @@ async function home() {
   // Per-app people; before the per-app numbers existed, Aero falls back to everyone signed in.
   const aU = D.map((r) => (ap ? aMap.get(r.day)?.aero ?? 0 : r.users)), gU = D.map((r) => gMap.get(r.day)?.users ?? 0);
   const fU = D.map((r) => aMap.get(r.day)?.family ?? 0), cU = D.map((r) => aMap.get(r.day)?.cabin ?? 0);
-  const vis = D.map((r) => r.aero_visitors + r.grid_visitors + (r.studios_visitors || 0));
+  const vis = D.map((r) => r.aero_visitors + r.grid_visitors + (r.studios_visitors || 0) + (r.santa_visitors || 0));
   const last = (a) => a.at(-1) ?? 0, prev = (a) => a.at(-2) ?? 0;
 
   // Systems.
@@ -1752,7 +1752,7 @@ async function home() {
   const openAero = o ? o.open_bugs + o.open_other : 0, openGrid = gOk ? (g.feedback || []).filter((f) => ['new', 'working', 'needs-info'].includes(f.status)).length : 0;
   $('#kpis').innerHTML =
     kpi('Users today', (last(aU) + last(fU) + last(cU) + last(gU)).toLocaleString(), [['Aero', last(aU)], ['Family', last(fU)], ['Cabin', last(cU)], ['Grid', last(gU)]].filter((x) => x[1]).map(([n, v]) => `${n} ${v}`).join(' · ') || 'No one yet today', aU.map((v, i) => v + fU[i] + cU[i] + gU[i]), '#F76E19', '#/analytics') +
-    kpi('Website visitors today', last(vis).toLocaleString(), D.length ? [['Aero', last(D).aero_visitors], ['Grid', last(D).grid_visitors], ['Studios', last(D).studios_visitors || 0]].filter((x) => x[1]).map(([n, v]) => `${n} ${v}`).join(' · ') || 'No visits yet today' : '', vis, '#9A7BF0', '#/analytics') +
+    kpi('Website visitors today', last(vis).toLocaleString(), D.length ? [['Aero', last(D).aero_visitors], ['Grid', last(D).grid_visitors], ['Studios', last(D).studios_visitors || 0], ['Santa', last(D).santa_visitors || 0]].filter((x) => x[1]).map(([n, v]) => `${n} ${v}`).join(' · ') || 'No visits yet today' : '', vis, '#9A7BF0', '#/analytics') +
     kpi('Paid subscribers', o ? o.paying + (o.cabin_paying || 0) : '–', o ? `${o.paying} Aero Pro · ${o.cabin_paying || 0} Cabin` : 'Aero Pro · Cabin', null, '#1A9455', '#/users/aero') +
     kpi('Open issues', openAero + openFam + openCab + openGrid, `${openAero} Aero · ${openFam} Family · ${openCab} Cabin · ${openGrid} Grid`, null, openAero + openFam + openCab + openGrid ? '#F2B33D' : '#1A9455', '#/support');
 
@@ -2526,8 +2526,26 @@ async function analyticsPage() {
         <div><h4>Top sites linking here</h4>${refs.length ? refs.map((x) => `<div class="li"><span>${esc(x.site)}</span><b>${x.visitors}</b></div>`).join('') : '<div class="muted">None yet</div>'}</div></div></section>`;
   };
   const hasStudios = d.top_pages && 'studios' in d.top_pages;
-  $('#sites').innerHTML = siteCard('aero', 'orvixaero.com', 'https://orvixaero.com', '#F76E19') + siteCard('grid', 'orvixgrid.com', 'https://www.orvixgrid.com', '#1A7FB0') + (hasStudios ? siteCard('studios', 'orvixstudios.net', 'https://orvixstudios.net', '#0B63C5') : '');
-  for (const [key, color] of [['aero', '#F76E19'], ['grid', '#1A7FB0'], ...(hasStudios ? [['studios', '#0B63C5']] : [])]) {
+  const hasSanta = d.top_pages && 'santa' in d.top_pages;
+  $('#sites').innerHTML = siteCard('aero', 'orvixaero.com', 'https://orvixaero.com', '#F76E19') + siteCard('grid', 'orvixgrid.com', 'https://www.orvixgrid.com', '#1A7FB0') + (hasStudios ? siteCard('studios', 'orvixstudios.net', 'https://orvixstudios.net', '#0B63C5') : '')
+    + (hasSanta ? siteCard('santa', 'orvixsantatracker.com', 'https://orvixsantatracker.com', '#E2475C') : '')
+    + `<section class="panel site-card" id="santa-mail"><div class="site-head"><h3>Write to Santa</h3><a class="muted" href="https://orvixsantatracker.com/mail/#parents" target="_blank" rel="noopener">Moderate postcards ↗</a></div><div class="muted">Loading.</div></section>`;
+  // Santa letters, postcards and reminders live in the Jetpal project; santa_stats() returns counts only (no names or messages).
+  fetch('https://zvsmraxymejejulscptc.supabase.co/rest/v1/rpc/santa_stats', { method: 'POST', headers: { apikey: SANTA_ANON, Authorization: `Bearer ${SANTA_ANON}`, 'Content-Type': 'application/json' }, body: '{}' })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then((s) => {
+      const box = $('#santa-mail'); if (!box) return;
+      box.innerHTML = `<div class="site-head"><h3>Write to Santa</h3><a class="muted" href="https://orvixsantatracker.com/mail/#parents" target="_blank" rel="noopener">Moderate postcards ↗</a></div>
+        <div class="kpis"><div><b>${s.letters_today}</b><span>letters today</span></div><div><b>${s.letters.toLocaleString()}</b><span>letters in all (${s.letters_7d} this week)</span></div>
+          <div><b>${s.families.toLocaleString()}</b><span>families</span></div><div><b>${s.replies.toLocaleString()}</b><span>Santa replies sent</span></div></div>
+        <div class="kpis"><div><b style="${s.postcards_pending ? 'color:#E2475C' : ''}">${s.postcards_pending}</b><span>postcards waiting for you</span></div><div><b>${s.postcards_approved}</b><span>postcards on the wall</span></div>
+          <div><b>${s.reminders}</b><span>Christmas Eve reminders</span></div></div>
+        <div class="lines" data-site="santa-letters"></div>`;
+      const m = new Map((s.by_day || []).map((x) => [x.day, x.letters]));
+      drawLines($('#sites [data-site="santa-letters"]'), D.map((r) => ({ day: r.day, letters: m.get(r.day) || 0 })), [{ key: 'letters', label: 'Letters', color: '#E2475C' }], { height: 150 });
+    })
+    .catch((e) => { const box = $('#santa-mail'); if (box) box.lastElementChild.textContent = `Couldn’t load Santa mail numbers: ${e.message}`; });
+  for (const [key, color] of [['aero', '#F76E19'], ['grid', '#1A7FB0'], ...(hasStudios ? [['studios', '#0B63C5']] : []), ...(hasSanta ? [['santa', '#E2475C']] : [])]) {
     drawLines($(`#sites [data-site="${key}"]`), D.map((r) => ({ day: r.day, visitors: r[key + '_visitors'], views: r[key + '_views'] })),
       [{ key: 'visitors', label: 'Visitors', color }, { key: 'views', label: 'Page views', color: '#9A7BF0', dashed: true }], { height: 170 });
   }
@@ -2555,6 +2573,9 @@ async function analyticsPage() {
   }
   $('#a-note').textContent = `Daily users count everyone who opened the app that day (iPhone, web or Windows).${since ? ` Recorded live since ${day(since)}; earlier days are rebuilt from sign-ins and activity, so they can run a little low (shown lighter).` : ''} Website counts started ${d.sites_since ? day(d.sites_since) : 'today'}.`;
 }
+
+// Jetpal project's public (anon) key, used only to read the Santa mail counts.
+const SANTA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2c21yYXh5bWVqZWp1bHNjcHRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5Mjk4MTcsImV4cCI6MjExMTUwNTgxN30.XLBBX4u-Xk8BolYtoPd7AIC_NJogJg8QZTub9X6Sjzs';
 
 // Websites: visitors by country (flag, name, bar; US/Canada regions under it).
 // A small flag picture (Windows can't draw flag emoji; it shows the letters).
