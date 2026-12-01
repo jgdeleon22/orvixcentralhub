@@ -1753,7 +1753,7 @@ async function home() {
   $('#kpis').innerHTML =
     kpi('Users today', (last(aU) + last(fU) + last(cU) + last(gU)).toLocaleString(), [['Aero', last(aU)], ['Family', last(fU)], ['Cabin', last(cU)], ['Grid', last(gU)]].filter((x) => x[1]).map(([n, v]) => `${n} ${v}`).join(' · ') || 'No one yet today', aU.map((v, i) => v + fU[i] + cU[i] + gU[i]), '#F76E19', '#/analytics') +
     kpi('Website visitors today', last(vis).toLocaleString(), D.length ? [['Aero', last(D).aero_visitors], ['Grid', last(D).grid_visitors], ['Studios', last(D).studios_visitors || 0], ['Santa', last(D).santa_visitors || 0]].filter((x) => x[1]).map(([n, v]) => `${n} ${v}`).join(' · ') || 'No visits yet today' : '', vis, '#9A7BF0', '#/analytics') +
-    kpi('Paid subscribers', o ? o.paying + (o.cabin_paying || 0) : '–', o ? `${o.paying} Aero Pro · ${o.cabin_paying || 0} Cabin` : 'Aero Pro · Cabin', null, '#1A9455', '#/users/aero') +
+    kpi('Paid subscribers', o ? o.paying + (o.cabin_paying || 0) + (o.paying_detached || 0) + (o.cabin_paying_detached || 0) : '–', o ? `${o.paying + (o.paying_detached || 0)} Aero Pro · ${(o.cabin_paying || 0) + (o.cabin_paying_detached || 0)} Cabin${(o.paying_detached || 0) + (o.cabin_paying_detached || 0) ? ` · ${(o.paying_detached || 0) + (o.cabin_paying_detached || 0)} without an account` : ''}` : 'Aero Pro · Cabin', null, '#1A9455', '#/users/aero') +
     kpi('Open issues', openAero + openFam + openCab + openGrid, `${openAero} Aero · ${openFam} Family · ${openCab} Cabin · ${openGrid} Grid`, null, openAero + openFam + openCab + openGrid ? '#F2B33D' : '#1A9455', '#/support');
 
   if (IN_APP) toApp({ type: 'summary', users: last(aU) + last(fU) + last(cU) + last(gU), issues: openAero + openFam + openCab + openGrid, problems: bad.length });
@@ -1761,7 +1761,7 @@ async function home() {
   // Products.
   if (o) {
     aeroOpen = (o.open_bugs || 0) + (o.family_open_bugs || 0) + (o.cabin_open_bugs || 0); setBadge();
-    $('#ps-acc').textContent = o.accounts.toLocaleString(); $('#ps-fl').textContent = o.flights.toLocaleString(); $('#ps-pay').textContent = o.paying; $('#ps-bug').textContent = o.open_bugs;
+    $('#ps-acc').textContent = o.accounts.toLocaleString(); $('#ps-fl').textContent = o.flights.toLocaleString(); $('#ps-pay').textContent = o.paying + (o.paying_detached || 0); $('#ps-bug').textContent = o.open_bugs;
   }
   $('#pa-today').textContent = last(aU); $('#pa-delta').innerHTML = deltaPill(last(aU), prev(aU)); $('#pa-spark').innerHTML = spark(aU, '#F76E19', 220, 56);
   if (gOk) {
@@ -2237,6 +2237,7 @@ async function usersPage(app) {
   try {
     if (!cache.users) { const { data, error } = await sb.rpc('hub_users'); if (error) throw error; cache.users = data; }
     if (!cache.invited) { const { data } = await sb.rpc('hub_invited'); cache.invited = data || []; }
+    if (!cache.detached) { const { data } = await sb.rpc('hub_detached_subscriptions'); cache.detached = data || []; }
     renderAeroUsers();
   } catch (e) { $('#upane').innerHTML = `<div class="empty">${esc(failMsg(e))}</div>`; }
 }
@@ -2314,12 +2315,15 @@ function renderAeroUsers() {
   // People added who haven't signed up yet (shown under Everyone, Testers, Admins and Free access).
   const IF = { all: () => true, testers: (i) => i.access === 'tester', admins: (i) => i.access === 'admin', free: (i) => i.access === 'free', paying: () => false, none: () => false };
   const invitedList = (usersApp === 'aero' ? cache.invited || [] : []).filter((i) => IF[userFilter](i) && (!q || i.email.includes(q)));
-  const cnt = (k) => all.filter(F[k]).length;
+  // Subscriptions whose account was deleted: Apple still bills the Apple ID,
+  // so they count as paying (shown as "without an account").
+  const det = (cache.detached || []).filter((d) => d.app === usersApp);
+  const cnt = (k) => all.filter(F[k]).length + (k === 'paying' ? det.length : 0);
   $('#upane').innerHTML = `
     <div class="tiles">
       ${tileHtml(IC.users, 'var(--blue)', 'Accounts', all.length, `${all.filter((u) => !u.confirmed).length} not confirmed yet`)}
       ${tileHtml(IC.key, 'var(--green)', 'Can use the app', all.filter(canUse).length, usersApp === 'family' ? 'Orvix Family is free' : 'Tester, admin, free or paying')}
-      ${tileHtml(IC.card, 'var(--violet)', 'Paying', cnt('paying'), `${cnt('free')} with free access`)}
+      ${tileHtml(IC.card, 'var(--violet)', 'Paying', cnt('paying'), det.length ? `${det.length} without an account · ${cnt('free')} with free access` : `${cnt('free')} with free access`)}
       ${tileHtml(IC.active, 'var(--orange)', 'Active this week', all.filter((u) => u.last_sign_in_at && Date.now() - new Date(u.last_sign_in_at) < 7 * 864e5).length, 'Signed in, last 7 days')}
     </div>
     <div class="filters">
@@ -2364,7 +2368,11 @@ function renderAeroUsers() {
         <td><select class="ui" data-email="${esc(i.email)}" style="width:auto;padding:6px 10px;font-size:13px">
           <option value="">Change…</option><option value="send">${i.emailed_at ? 'Send the invite again' : 'Send the invite email'}</option><option value="cancel">Cancel invite</option>
         </select></td></tr>`).join('')}
-      ${list.length || invitedList.length ? '' : '<tr><td colspan="6" class="muted" style="text-align:center;padding:32px">No one matches.</td></tr>'}
+      ${(userFilter === 'all' || userFilter === 'paying') && !q ? det.map((d) => `<tr><td class="em" title="RevenueCat customer ${esc(d.id)}"><span class="muted">No account (deleted)</span> <span class="muted" style="font-size:12px">${esc(String(d.id).slice(0, 8))}…</span></td>
+        <td class="muted">–</td><td class="muted">–</td><td class="muted">–</td>
+        <td><span class="b green">Paying · ${esc((d.product || '').replace('orvix_pro_', '').replace('orvix_cabin_', '').replace('_', ' '))}</span> ${d.will_renew ? '<span class="b orange">still renewing</span>' : '<span class="muted">renewal off</span>'}${d.expires_at ? ` <span class="muted">· ends ${esc(day(d.expires_at))}</span>` : ''}</td>
+        <td class="muted" style="font-size:12px">Billed by Apple until it ends or they cancel</td></tr>`).join('') : ''}
+      ${list.length || invitedList.length || ((userFilter === 'all' || userFilter === 'paying') && !q && det.length) ? '' : '<tr><td colspan="6" class="muted" style="text-align:center;padding:32px">No one matches.</td></tr>'}
     </tbody></table></div>
     <div id="udel"></div>
     <div class="sec" style="margin-top:30px"><h2>Testers, admins &amp; sign-ups</h2></div>
