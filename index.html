@@ -1516,7 +1516,7 @@ const IX_PRODUCTS = {
   grid: { c: '#0E8A4A', who: 'Star Citizen companion', d: 'Players, crews, ops and reports from orvixgrid.com.', st: ['Live', ''] },
   family: { c: '#0B63C5', who: "For pilots' families", d: 'Circles, live trips and landing alerts for families.', st: ['App Store', ''] },
   cabin: { c: '#5D6F82', who: 'For flight attendants', d: 'Testers, subscriptions and crew tools.', st: ['In testing', 'test'] },
-  flyday: { c: '#368BFF', who: 'For everyday travelers', d: 'Active phones, flights followed, what people use, and feedback.', st: ['In testing', 'test'] },
+  flyday: { c: '#368BFF', who: 'For everyday travelers', d: 'Phones, accounts, Jetpal Plus, flights followed, what people use, and feedback.', st: ['App Store', ''] },
   deck: { c: '#1A7FB0', who: 'iPad EFB for pilots', d: 'Charts, moving map, logbook and pilot training. Testers and chart updates.', st: ['In testing', 'test'] },
 };
 (function buildProds() {
@@ -1691,7 +1691,7 @@ async function home() {
         <header><img class="app-icon" src="icon-flyday.png" alt=""><div><h3>Jetpal</h3><div class="tag2">Flight companion for everyday travelers</div></div><span class="pillst wait" id="flyday-status">Checking…</span></header>
         <div class="p-today"><div><b id="py-today">–</b><span>phones today</span><div id="py-delta"></div></div><div class="p-spark" id="py-spark"></div></div>
         <div class="p-stats"><div><span>Phones (30 days)</span><b id="py-30">–</b></div><div><span>Flights followed</span><b id="py-fl">–</b></div><div><span>New this week</span><b id="py-new">–</b></div><div><span>Open messages</span><b id="py-bug">–</b></div></div>
-        <footer><a class="btn btn-primary btn-small" href="#/flyday">Open admin →</a><a class="btn btn-ghost btn-small" href="#/support" onclick="supApp = 'flyday'">Support</a></footer>
+        <footer><a class="btn btn-primary btn-small" href="#/flyday">Open admin →</a><a class="btn btn-ghost btn-small" href="#/users/jetpal">Users</a><a class="btn btn-ghost btn-small" href="#/support" onclick="supApp = 'flyday'">Support</a></footer>
       </article>
     </div>
     <div class="ov-grid">
@@ -1731,6 +1731,8 @@ async function home() {
   // Per-app people; before the per-app numbers existed, Aero falls back to everyone signed in.
   const aU = D.map((r) => (ap ? aMap.get(r.day)?.aero ?? 0 : r.users)), gU = D.map((r) => gMap.get(r.day)?.users ?? 0);
   const fU = D.map((r) => aMap.get(r.day)?.family ?? 0), cU = D.map((r) => aMap.get(r.day)?.cabin ?? 0);
+  // Jetpal: phones that opened the app each day (no accounts needed).
+  const jMap = new Map((fly?.daily || []).map((r) => [r.day, r.active])), jU = D.map((r) => jMap.get(r.day) ?? 0);
   const vis = D.map((r) => r.aero_visitors + r.grid_visitors + (r.studios_visitors || 0) + (r.santa_visitors || 0));
   const last = (a) => a.at(-1) ?? 0, prev = (a) => a.at(-2) ?? 0;
 
@@ -1750,13 +1752,14 @@ async function home() {
   const kpi = (label, value, sub, vals, color, href) => `<${href ? `a href="${href}"` : 'div'} class="kpi" style="--c:${color}"><div class="kl">${label}</div><div class="kv">${value}</div><div class="kr"><span class="ks">${sub}</span>${spark(vals, color)}</div></${href ? 'a' : 'div'}>`;
   const openFam = o ? (o.family_open_bugs || 0) + (o.family_open_other || 0) : 0, openCab = o ? (o.cabin_open_bugs || 0) + (o.cabin_open_other || 0) : 0;
   const openAero = o ? o.open_bugs + o.open_other : 0, openGrid = gOk ? (g.feedback || []).filter((f) => ['new', 'working', 'needs-info'].includes(f.status)).length : 0;
+  const openJet = fly?.feedback_open || 0, jetPay = o?.jetpal_paying || 0, jetTrial = o?.jetpal_trials || 0;
   $('#kpis').innerHTML =
-    kpi('Users today', (last(aU) + last(fU) + last(cU) + last(gU)).toLocaleString(), [['Aero', last(aU)], ['Family', last(fU)], ['Cabin', last(cU)], ['Grid', last(gU)]].filter((x) => x[1]).map(([n, v]) => `${n} ${v}`).join(' · ') || 'No one yet today', aU.map((v, i) => v + fU[i] + cU[i] + gU[i]), '#F76E19', '#/analytics') +
+    kpi('Users today', (last(aU) + last(fU) + last(cU) + last(gU) + last(jU)).toLocaleString(), [['Aero', last(aU)], ['Family', last(fU)], ['Cabin', last(cU)], ['Grid', last(gU)], ['Jetpal', last(jU)]].filter((x) => x[1]).map(([n, v]) => `${n} ${v}`).join(' · ') || 'No one yet today', aU.map((v, i) => v + fU[i] + cU[i] + gU[i] + jU[i]), '#F76E19', '#/analytics') +
     kpi('Website visitors today', last(vis).toLocaleString(), D.length ? [['Aero', last(D).aero_visitors], ['Grid', last(D).grid_visitors], ['Studios', last(D).studios_visitors || 0], ['Santa', last(D).santa_visitors || 0]].filter((x) => x[1]).map(([n, v]) => `${n} ${v}`).join(' · ') || 'No visits yet today' : '', vis, '#9A7BF0', '#/analytics') +
-    kpi('Paid subscribers', o ? o.paying + (o.cabin_paying || 0) + (o.paying_detached || 0) + (o.cabin_paying_detached || 0) : '–', o ? `${o.paying + (o.paying_detached || 0)} Aero Pro · ${(o.cabin_paying || 0) + (o.cabin_paying_detached || 0)} Cabin${(o.paying_detached || 0) + (o.cabin_paying_detached || 0) ? ` · ${(o.paying_detached || 0) + (o.cabin_paying_detached || 0)} without an account` : ''}` : 'Aero Pro · Cabin', null, '#1A9455', '#/users/aero') +
-    kpi('Open issues', openAero + openFam + openCab + openGrid, `${openAero} Aero · ${openFam} Family · ${openCab} Cabin · ${openGrid} Grid`, null, openAero + openFam + openCab + openGrid ? '#F2B33D' : '#1A9455', '#/support');
+    kpi('Paid subscribers', o ? o.paying + (o.cabin_paying || 0) + (o.paying_detached || 0) + (o.cabin_paying_detached || 0) + jetPay : '–', o ? `${o.paying + (o.paying_detached || 0)} Aero Pro · ${(o.cabin_paying || 0) + (o.cabin_paying_detached || 0)} Cabin · ${jetPay} Jetpal Plus${jetTrial ? ` (+${jetTrial} on trial)` : ''}${(o.paying_detached || 0) + (o.cabin_paying_detached || 0) ? ` · ${(o.paying_detached || 0) + (o.cabin_paying_detached || 0)} without an account` : ''}` : 'Aero Pro · Cabin · Jetpal Plus', null, '#1A9455', '#/revenue') +
+    kpi('Open issues', openAero + openFam + openCab + openGrid + openJet, `${openAero} Aero · ${openFam} Family · ${openCab} Cabin · ${openGrid} Grid · ${openJet} Jetpal`, null, openAero + openFam + openCab + openGrid + openJet ? '#F2B33D' : '#1A9455', '#/support');
 
-  if (IN_APP) toApp({ type: 'summary', users: last(aU) + last(fU) + last(cU) + last(gU), issues: openAero + openFam + openCab + openGrid, problems: bad.length });
+  if (IN_APP) toApp({ type: 'summary', users: last(aU) + last(fU) + last(cU) + last(gU) + last(jU), issues: openAero + openFam + openCab + openGrid + openJet, problems: bad.length });
 
   // Products.
   if (o) {
@@ -1777,15 +1780,15 @@ async function home() {
   $('#pf-mem').textContent = nf(fam?.members); $('#pf-share').textContent = nf(fam?.pilots_sharing); $('#pf-msg').textContent = nf(fam?.messages_7d); $('#pf-bug').textContent = o ? nf(o.family_open_bugs) : '–';
   {
     const yU = (fly?.daily || []).map((r) => r.active);
-    const fs = $('#flyday-status'); if (fs) { fs.className = 'pillst ' + (fly ? 'ok' : 'wait'); fs.textContent = fly ? 'In testing' : 'No data'; }
+    const fs = $('#flyday-status'); if (fs) { fs.className = 'pillst ' + (fly ? 'ok' : 'wait'); fs.textContent = fly ? 'On the App Store' : 'No data'; }
     $('#py-today').textContent = nf(fly?.today); $('#py-delta').innerHTML = fly ? deltaPill(fly.today, fly.yesterday) : ''; $('#py-spark').innerHTML = yU.length ? spark(yU, '#368BFF', 220, 56) : '';
     $('#py-30').textContent = nf(fly?.active_30d); $('#py-fl').textContent = nf(fly?.flights_watched); $('#py-new').textContent = nf(fly?.new_7d); $('#py-bug').textContent = nf(fly?.feedback_open);
   }
   $('#pc-acc').textContent = nf(cab?.accounts); $('#pc-tips').textContent = nf(cab?.tips); $('#pc-pay').textContent = nf(cab?.plans); $('#pc-bug').textContent = o ? nf(o.cabin_open_bugs) : '–';
 
   // Daily users chart: every app.
-  if (D.length) drawLines($('#ov-users'), D.map((r, i) => ({ day: r.day, aero: aU[i], family: fU[i], cabin: cU[i], grid: gU[i], rebuilt: dl.tracking_since ? r.day < dl.tracking_since : true })),
-    [{ key: 'aero', label: 'Orvix Aero pilots', color: '#F76E19', area: true }, { key: 'family', label: 'Orvix Family', color: '#13824B' }, { key: 'cabin', label: 'Orvix Cabin crew', color: '#AD6610' }, { key: 'grid', label: 'Orvix Grid players', color: '#1A7FB0' }], { height: 230 });
+  if (D.length) drawLines($('#ov-users'), D.map((r, i) => ({ day: r.day, aero: aU[i], family: fU[i], cabin: cU[i], grid: gU[i], jetpal: jU[i], rebuilt: dl.tracking_since ? r.day < dl.tracking_since : true })),
+    [{ key: 'aero', label: 'Orvix Aero pilots', color: '#F76E19', area: true }, { key: 'family', label: 'Orvix Family', color: '#13824B' }, { key: 'cabin', label: 'Orvix Cabin crew', color: '#AD6610' }, { key: 'grid', label: 'Orvix Grid players', color: '#1A7FB0' }, { key: 'jetpal', label: 'Jetpal phones', color: '#368BFF' }], { height: 230 });
   else $('#ov-users').innerHTML = '<div class="empty">No data yet.</div>';
 
   // Needs attention.
@@ -1900,7 +1903,7 @@ async function aero(tab) {
     <div id="pane"><div class="muted">Loading…</div></div>`;
   try {
     const [all] = await Promise.all([loadFeedback(), loadNotified().catch(() => [])]);
-    const f = all.filter((r) => !['family', 'cabin', 'deck'].includes(r.app)); // Orvix Family, Cabin and Deck reports live in Support
+    const f = all.filter((r) => !['family', 'cabin', 'deck', 'flyday'].includes(r.app)); // Orvix Family, Cabin, Deck and Jetpal reports live in Support
     $('#n-bugs').textContent = f.filter((r) => OPEN.has(r.status)).length;
     aeroOpen = all.filter((r) => r.kind === 'bug' && OPEN.has(r.status)).length; setBadge();
     loadWaitlist().then((w) => { const n = $('#n-wait'); if (n) n.textContent = w.total; }).catch(() => {});
@@ -2053,7 +2056,7 @@ function reportCard(r) {
   const shots = (r.screenshots || []).map((p) => `<a target="_blank" rel="noopener" data-shot="${esc(p)}"><img alt="Screenshot"></a>`).join('');
   return `<article class="report" data-id="${r.id}">
     <div class="report-head">
-      ${r.app === 'family' || r.app === 'cabin' ? appBadge(r.app) : ''}<span class="tag ${esc(r.kind)}">${esc(r.kind)}</span>
+      ${['family', 'cabin', 'deck', 'flyday'].includes(r.app) ? appBadge(r.app) : ''}<span class="tag ${esc(r.kind)}">${esc(r.kind)}</span>
       <span class="status" style="--c:${color}">${esc(label)}</span>
       <span class="meta">#${r.id} · ${esc(when(r.created_at))}</span>
       <span class="spacer"></span>
@@ -2229,10 +2232,11 @@ async function usersPage(app) {
   crumb('<b>Users &amp; Access</b>'); setNav('users');
   $('#view').innerHTML = `
     <div class="page-title"><div><h1>Users &amp; Access</h1><div class="muted">Everyone with an account, and who can get in.</div></div>
-      <div class="seg">${[['aero', 'Orvix Aero'], ['family', 'Orvix Family'], ['cabin', 'Orvix Cabin'], ['deck', 'Orvix Deck'], ['grid', 'Orvix Grid']].map(([k, l]) => `<button data-go="#/users/${k}" class="${app === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="seg">${[['aero', 'Orvix Aero'], ['family', 'Orvix Family'], ['cabin', 'Orvix Cabin'], ['deck', 'Orvix Deck'], ['grid', 'Orvix Grid'], ['jetpal', 'Jetpal']].map(([k, l]) => `<button data-go="#/users/${k}" class="${app === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div id="upane"><div class="muted">Loading…</div></div>`;
   if (app === 'grid') return usersGrid();
   if (app === 'deck') return usersDeck();
+  if (app === 'jetpal') return usersJetpal();
   usersApp = ['family', 'cabin'].includes(app) ? app : 'aero';
   try {
     if (!cache.users) { const { data, error } = await sb.rpc('hub_users'); if (error) throw error; cache.users = data; }
@@ -2240,6 +2244,50 @@ async function usersPage(app) {
     if (!cache.detached) { const { data } = await sb.rpc('hub_detached_subscriptions'); cache.detached = data || []; }
     renderAeroUsers();
   } catch (e) { $('#upane').innerHTML = `<div class="empty">${esc(failMsg(e))}</div>`; }
+}
+// Jetpal: no account needed, so there are three groups. Phones (every phone
+// that opened the app, anonymous), accounts (people who signed in, from
+// Jetpal's own database via hub-jetpal) and Jetpal Plus (from RevenueCat).
+async function usersJetpal() {
+  const [ph, pl, ac, fy] = await Promise.all([
+    sb.rpc('hub_jetpal_phones', { p_limit: 1000 }),
+    sb.rpc('hub_jetpal_plus'),
+    sb.functions.invoke('hub-jetpal', { body: {} }).then((r) => r, (e) => ({ error: e })),
+    sb.rpc('hub_flyday', { p_days: 30 }),
+  ]);
+  const pane = $('#upane'); if (!pane) return;
+  if (ph.error) { pane.innerHTML = `<div class="empty">${esc(failMsg(ph.error))}</div>`; return; }
+  const phones = ph.data || [], plus = pl.data || [], A = ac.error ? null : ac.data, f = fy.data || {};
+  const accounts = A?.list || [];
+  const paid = plus.filter((p) => !p.trial).length, trials = plus.filter((p) => p.trial).length;
+  const ago2 = (t) => (t ? esc(ago(t)) : '–');
+  const plan = (p) => (p.product || '').replace(/^(jetpal|flyday)_plus_/, '').replace('_', ' ') || 'Plus';
+  pane.innerHTML = `
+    <div class="tiles">
+      ${tileHtml(IC.users, 'var(--blue)', 'Phones', phones.length, `${f.active_30d ?? '–'} opened it in the last 30 days · ${f.new_7d ?? 0} new this week`)}
+      ${tileHtml(IC.key, 'var(--green)', 'Accounts', A ? A.accounts : '–', A ? `${A.new_7d} new this week · ${A.signed_in_7d} signed in this week` : 'Couldn’t load Jetpal accounts')}
+      ${tileHtml(IC.card, 'var(--violet)', 'Jetpal Plus', paid, trials ? `+${trials} on the free trial` : 'Paying subscribers')}
+      ${tileHtml(IC.active, 'var(--orange)', 'Today', f.today ?? '–', `phones · ${f.flights_watched ?? 0} flights followed`)}
+    </div>
+    <div class="sec" style="margin-top:8px"><h2>Accounts</h2><span class="muted">People who signed in (optional in Jetpal): Apple, Google or email</span></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Email</th><th>Signed up</th><th>Last in</th><th>Sign-in</th><th>Plan</th></tr></thead><tbody>
+      ${accounts.map((a) => `<tr><td class="em" title="${esc(a.email || '')}">${esc(a.email || '–')}${a.confirmed ? '' : ' <span class="b gray">unconfirmed</span>'}</td><td class="muted">${esc(day(a.created_at))}</td><td class="muted">${ago2(a.last_sign_in_at)}</td>
+        <td class="muted">${esc((a.providers || []).map((p) => (p === 'apple' ? 'Apple' : p === 'google' ? 'Google' : p === 'email' ? 'Email' : p)).join(', ') || '–')}</td>
+        <td>${a.plus ? `<span class="b green">${a.trial ? 'Plus · trial' : 'Plus'}</span>` : '<span class="muted">Free</span>'}</td></tr>`).join('')}
+      ${accounts.length ? '' : `<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">${A ? 'No accounts yet.' : esc(failMsg(ac.error) || 'Couldn’t load Jetpal accounts.')}</td></tr>`}
+    </tbody></table></div>
+    <div class="sec" style="margin-top:30px"><h2>Jetpal Plus</h2><span class="muted">${plus.length ? `${paid} paying · ${trials} on trial` : 'From RevenueCat'}</span></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Who</th><th>Plan</th><th>Status</th><th>Renews / ends</th></tr></thead><tbody>
+      ${plus.map((p) => `<tr><td class="em">${p.anonymous ? 'Phone (no account)' : 'Account'} <span class="muted" style="font-size:12px">${esc(String(p.id).replace('$RCAnonymousID:', '').slice(0, 8))}…</span></td><td>${esc(plan(p))}</td>
+        <td>${p.trial ? '<span class="b orange">Free trial</span>' : '<span class="b green">Paying</span>'} ${p.will_renew ? '' : '<span class="muted">renewal off</span>'}</td><td class="muted">${p.expires_at ? esc(day(p.expires_at)) : '–'}</td></tr>`).join('')}
+      ${plus.length ? '' : '<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">No Jetpal Plus subscribers reported yet. New purchases, trials and renewals show up here once RevenueCat’s Jetpal project sends them to the hub.</td></tr>'}
+    </tbody></table></div>
+    <div class="sec" style="margin-top:30px"><h2>Phones</h2><span class="muted">Every phone that opened Jetpal. Anonymous: a random id, never linked to a person</span></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Phone</th><th>First opened</th><th>Last opened</th><th>Days used (30)</th><th>Flights followed</th><th>Version</th><th>Messages</th></tr></thead><tbody>
+      ${phones.map((p) => `<tr><td class="em">${esc(p.id)}…${p.plus ? ' <span class="b green">Plus</span>' : ''}</td><td class="muted">${esc(day(p.first_seen))}</td><td class="muted">${ago2(p.last_seen)}</td><td>${p.days_30}</td><td>${p.flights}</td>
+        <td class="muted">${esc([p.platform, p.version, p.build ? '(' + p.build + ')' : ''].filter(Boolean).join(' ') || '–')}</td><td>${p.messages ? `<a href="#/support" onclick="supApp = 'flyday'">${p.messages}</a>` : '0'}</td></tr>`).join('')}
+      ${phones.length ? '' : '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No phones yet.</td></tr>'}
+    </tbody></table></div>`;
 }
 // Orvix Deck: pilots who've opened Deck (it uses their Orvix Aero account).
 async function usersDeck() {
@@ -2453,6 +2501,7 @@ async function analyticsPage() {
       <section class="hero-card" style="--acc:#1A7FB0" id="h-grid"><div class="muted">Loading…</div></section>
       <section class="hero-card" style="--acc:#13824B" id="h-family"><div class="muted">Loading…</div></section>
       <section class="hero-card" style="--acc:#AD6610" id="h-cabin"><div class="muted">Loading…</div></section>
+      <section class="hero-card" style="--acc:#368BFF" id="h-jetpal"><div class="muted">Loading…</div></section>
     </div>
     <div class="sec"><h2>Websites</h2><span class="muted">Anonymous visit counts, no cookies</span></div>
     <div class="panel" style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>Don’t count my visits</b><div class="muted" style="font-size:13px">Open each link once on every phone, computer and browser you use. That browser stops counting as a visitor (add ?me=0 to the address to count it again). Your own app use is already left out.</div></div>
@@ -2497,6 +2546,7 @@ async function analyticsPage() {
     sb.rpc('hub_family'),
     sb.rpc('hub_cabin'),
   ]);
+  const jetr = await sb.rpc('hub_flyday', { p_days: days }).then((r) => r, () => ({ error: true }));
   const AP = apr && !apr.error && apr.data ? (cache.apps[days] = apr.data) : null, apMap = new Map((AP ? AP.series : []).map((r) => [r.day, r]));
   const BK = (cache.sites[days] = sbk.data || {});
   if (!$('#h-aero') || aDays !== days) return;
@@ -2514,6 +2564,11 @@ async function analyticsPage() {
   const F = famr?.data, C = cabr?.data;
   heroCard($('#h-family'), { icon: 'icon-family.png', name: 'Orvix Family', unit: 'family members', rows: appRows('family'), unique: AP?.unique?.family ?? 0, week: AP?.week?.family ?? 0, accounts: F?.accounts || 0, ready: !!AP, noSite: true, why: 'The hub database update for per-app numbers isn’t applied yet.' });
   heroCard($('#h-cabin'), { icon: 'icon-cabin.png', name: 'Orvix Cabin', unit: 'crew members', rows: appRows('cabin'), unique: AP?.unique?.cabin ?? 0, week: AP?.week?.cabin ?? 0, accounts: C?.accounts || 0, ready: !!AP, noSite: true, why: 'The hub database update for per-app numbers isn’t applied yet.' });
+  {
+    const J = jetr && !jetr.error ? jetr.data : null, jMap = new Map((J?.daily || []).map((r) => [r.day, r.active]));
+    heroCard($('#h-jetpal'), { icon: 'icon-flyday.png', name: 'Jetpal', unit: 'phones', rows: D.map((r) => ({ day: r.day, users: jMap.get(r.day) ?? 0, rebuilt: false })),
+      unique: J?.active_range ?? J?.active_30d ?? 0, week: J?.active_7d ?? 0, accounts: J?.phones || 0, ready: !!J, noSite: true, why: 'Couldn’t load Jetpal’s numbers.' });
+  }
   heroCard($('#h-grid'), { icon: 'icon-grid.png', name: 'Orvix Grid', unit: 'players', rows: gridRows, unique: gOk ? g.daily_unique : 0, week: gOk ? g.daily_week : 0, accounts: gOk ? g.accounts : 0,
     ready: gOk && g.daily_ready, why: !gOk ? 'Orvix Grid isn’t connected.' : 'Daily players start counting once the tracking step has been run in Orvix Grid’s database.' });
 
@@ -3126,8 +3181,14 @@ async function costsPage() {
 async function releasesPage() {
   crumb('<b>Releases</b>'); setNav('releases');
   $('#view').innerHTML = `<div class="page-title"><div><h1>Releases</h1><div class="muted">Which versions people run, and where each app stands with the stores.</div></div></div><div id="pane"><div class="muted">Loading…</div></div>`;
-  const [{ data: v, error }, asc] = await Promise.all([sb.rpc('hub_versions'), outside('appstore').catch(() => ({ connected: false }))]);
+  const [{ data: v, error }, asc, jfy] = await Promise.all([sb.rpc('hub_versions'), outside('appstore').catch(() => ({ connected: false })), sb.rpc('hub_flyday', { p_days: 30 }).then((x) => x, () => ({ data: null }))]);
   const pane = $('#pane'); if (!pane) return;
+  // Jetpal: versions on phones that opened it in the last 30 days.
+  const jv = jfy?.data?.versions || [], jTotal = jv.reduce((s, r) => s + r.phones, 0), jNewest = Math.max(0, ...jv.map((r) => +r.build || 0));
+  const jetBlock = `<section class="set-sec"><header><h2>Jetpal</h2><p>${jTotal ? `${jTotal} phone${jTotal === 1 ? '' : 's'} in the last 30 days` : 'No phones yet.'}</p></header><div><div class="set-card">
+      ${jv.map((r) => `<div class="srow"><img src="icon-flyday.png" alt="" style="width:30px;height:30px;border-radius:8px;flex:none"><div class="main"><b>${esc(r.version || '?')}${r.build ? ` (${esc(r.build)})` : ''}</b><span>${r.update_id ? `update ${esc(String(r.update_id).slice(0, 8))}` : 'built-in code'}</span></div>
+        <span class="spill ${(+r.build || 0) === jNewest ? 'green' : 'amber'}">${r.phones} ${r.phones === 1 ? 'phone' : 'phones'}</span></div>`).join('') || '<div class="srow"><div class="main"><span>Versions show up after each phone opens the app.</span></div></div>'}
+    </div></div></section>`;
   if (error) { pane.innerHTML = `<div class="empty">${esc(failMsg(error))}</div>`; return; }
   const rows = v.rows || [];
   const block = (app) => {
@@ -3146,11 +3207,12 @@ async function releasesPage() {
       <div class="srow"><img src="icon-aero.png" alt="" style="width:30px;height:30px;border-radius:8px"><div class="main"><b>Orvix Aero · App Store</b><span>${ascV ? esc(ascState(ascV.state)[1]) + ' · ' + esc(ascV.version || '') : 'Connect App Store Connect on Insights to see the review status here.'}</span></div><a class="btn btn-ghost btn-small" href="https://appstoreconnect.apple.com/apps/6824412999/testflight/ios" target="_blank" rel="noopener">TestFlight ↗</a></div>
       <div class="srow"><img src="icon-family.png" alt="" style="width:30px;height:30px;border-radius:8px"><div class="main"><b>Orvix Family · App Store</b><span>App Store Connect</span></div><a class="btn btn-ghost btn-small" href="https://appstoreconnect.apple.com/apps/6825642968/testflight/ios" target="_blank" rel="noopener">TestFlight ↗</a></div>
       <div class="srow"><img src="icon-cabin.png" alt="" style="width:30px;height:30px;border-radius:8px"><div class="main"><b>Orvix Cabin · TestFlight</b><span>App Store Connect</span></div><a class="btn btn-ghost btn-small" href="https://appstoreconnect.apple.com/apps/6826745290/testflight/ios" target="_blank" rel="noopener">Open ↗</a></div>
+      <div class="srow"><img src="icon-flyday.png" alt="" style="width:30px;height:30px;border-radius:8px"><div class="main"><b>Jetpal · App Store</b><span>Live since Nov 30, 2026</span></div><a class="btn btn-ghost btn-small" href="https://apps.apple.com/app/jetpal-flight-tracker/id6840188524" target="_blank" rel="noopener">App Store ↗</a></div>
       <div class="srow"><img src="favicon.png" alt="" style="width:30px;height:30px;border-radius:8px"><div class="main"><b>Orvix Hub · TestFlight</b><span>Internal testing</span></div><a class="btn btn-ghost btn-small" href="https://appstoreconnect.apple.com/apps/6826462031/testflight/ios" target="_blank" rel="noopener">TestFlight ↗</a></div>
       <div class="srow"><img src="icon-aero.png" alt="" style="width:30px;height:30px;border-radius:8px"><div class="main"><b>Orvix Aero · Google Play</b><span>Closed testing</span></div><a class="btn btn-ghost btn-small" href="https://play.google.com/console" target="_blank" rel="noopener">Play Console ↗</a></div>
       <div class="srow"><div class="main"><b>Builds &amp; updates</b><span>Every build and over-the-air update, on Expo.</span></div><a class="btn btn-ghost btn-small" href="https://expo.dev/accounts/jgdeleon22/projects" target="_blank" rel="noopener">Expo ↗</a></div>
     </div></div></section>
-    ${block('aero')}${block('family')}${block('cabin')}${block('hub')}
+    ${block('aero')}${block('family')}${block('cabin')}${jetBlock}${block('hub')}
   </div>`;
 }
 
@@ -3346,30 +3408,36 @@ async function adsPage() {
 async function revenuePage() {
   crumb('<b>Revenue</b>'); setNav('revenue');
   $('#view').innerHTML = `<div class="page-title"><div><h1>Revenue</h1><div class="muted">Everything you’ve earned, active subscriptions right now, and what’s left after your costs.</div></div></div><div id="pane"><div class="muted">Loading…</div></div>`;
-  const [{ data: r, error }, earnedRes] = await Promise.all([sb.rpc('hub_revenue'), sb.rpc('hub_earned').then((x) => x, () => ({ data: null }))]);
+  const [{ data: r, error }, earnedRes, jpRes] = await Promise.all([sb.rpc('hub_revenue'), sb.rpc('hub_earned').then((x) => x, () => ({ data: null })), sb.rpc('hub_jetpal_plus').then((x) => x, () => ({ data: [] }))]);
   const earned = earnedRes?.data || null;
   const pane = $('#pane'); if (!pane) return;
   if (error) { pane.innerHTML = `<div class="empty">${esc(failMsg(error))}</div>`; return; }
-  const prices = { fee: 15, ...(r.prices || {}) };
+  // Jetpal Plus prices from App Store Connect, until edited here.
+  const prices = { fee: 15, jetpal_plus_yearly: 14.99, jetpal_plus_monthly: 1.99, ...(r.prices || {}) };
   const isYear = (p) => /year|annual|12m|yr/i.test(p);
-  const plans = [...r.aero.map((x) => ({ ...x, app: 'Orvix Aero Pro' })), ...r.cabin.map((x) => ({ ...x, app: 'Orvix Cabin' }))];
+  // Jetpal Plus: paying only (free trials aren't income yet), grouped like the others.
+  const jpPlans = Object.values((jpRes?.data || []).filter((p) => !p.trial).reduce((m, p) => {
+    const k = (p.product || 'jetpal_plus') + '|' + (p.store || ''); m[k] = m[k] || { product: p.product || 'jetpal_plus', store: p.store, active: 0, renewing: 0, app: 'Jetpal Plus' };
+    m[k].active++; if (p.will_renew) m[k].renewing++; return m; }, {}));
+  const plans = [...r.aero.map((x) => ({ ...x, app: 'Orvix Aero Pro' })), ...r.cabin.map((x) => ({ ...x, app: 'Orvix Cabin' })), ...jpPlans];
+  const APPNAME = { aero: 'Orvix Aero', cabin: 'Orvix Cabin', jetpal: 'Jetpal' };
   const costs = (r.costs || []).reduce((s, x) => s + (+x.cost || 0), 0);
   const render = () => {
     const monthly = (x) => { const p = +prices[x.product]; return isNaN(p) || prices[x.product] === '' || prices[x.product] == null ? null : isYear(x.product) ? p / 12 : p; };
     const gross = plans.reduce((s, x) => s + (monthly(x) || 0) * x.active, 0), net = gross * (1 - (+prices.fee || 0) / 100);
     const missing = plans.filter((x) => monthly(x) === null).length;
-    const PLAN = { orvix_pro_monthly: 'Pro monthly', orvix_pro_yearly: 'Pro yearly', orvix_pro_founding_yearly: 'Pro founding (yearly)', orvix_cabin_monthly: 'Cabin monthly', orvix_cabin_yearly: 'Cabin yearly' };
+    const PLAN = { orvix_pro_monthly: 'Pro monthly', orvix_pro_yearly: 'Pro yearly', orvix_pro_founding_yearly: 'Pro founding (yearly)', orvix_cabin_monthly: 'Cabin monthly', orvix_cabin_yearly: 'Cabin yearly', jetpal_plus_monthly: 'Jetpal Plus monthly', jetpal_plus_yearly: 'Jetpal Plus yearly' };
     const earnedHtml = !earned ? '' : `
       <div class="sec"><h2>Earned to date</h2><span class="muted">${earned.first_at ? 'Every sale since ' + esc(new Date(earned.first_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : 'Sales show here as they happen'}</span></div>
       <div class="tiles">
         ${tileHtml(IC.card, 'var(--green)', 'Earned to date', money(+earned.gross), `${earned.sales} sale${earned.sales === 1 ? '' : 's'}${earned.refunds ? ` · ${earned.refunds} refund${earned.refunds === 1 ? '' : 's'}` : ''}`)}
         ${tileHtml(IC.db, 'var(--violet)', 'What you get', money(+earned.net), 'After Apple’s and Google’s cut and sales tax')}
         ${tileHtml(IC.active, 'var(--blue)', 'This month', money(+earned.month_gross), `${money(+earned.month_net)} after fees`)}
-        ${tileHtml(IC.code, 'var(--orange)', 'By app', Object.keys(earned.by_app || {}).length ? Object.entries(earned.by_app).map(([a, v]) => `${a === 'cabin' ? 'Cabin' : 'Aero'} ${money(+v)}`).join(' · ') : '–', 'Before fees')}
+        ${tileHtml(IC.code, 'var(--orange)', 'By app', Object.keys(earned.by_app || {}).length ? Object.entries(earned.by_app).map(([a, v]) => `${({ cabin: 'Cabin', jetpal: 'Jetpal' })[a] || 'Aero'} ${money(+v)}`).join(' · ') : '–', 'Before fees')}
       </div>
       <section class="panel" style="margin-bottom:24px"><div class="sec" style="margin-bottom:6px"><h3>Sales</h3><span class="muted">Newest first</span></div>
         ${(earned.recent || []).length ? `<table class="tbl"><thead><tr><th>When</th><th>App</th><th>Plan</th><th>What</th><th>Price</th><th>You get</th><th></th></tr></thead><tbody>
-        ${earned.recent.map((x) => `<tr><td>${esc(new Date(x.at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}</td><td class="em">${x.app === 'cabin' ? 'Orvix Cabin' : 'Orvix Aero'}</td>
+        ${earned.recent.map((x) => `<tr><td>${esc(new Date(x.at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}</td><td class="em">${APPNAME[x.app] || 'Orvix Aero'}</td>
           <td>${esc(PLAN[x.product] || x.product || '–')}</td><td>${esc({ INITIAL_PURCHASE: 'New subscription', RENEWAL: 'Renewal', NON_RENEWING_PURCHASE: 'Purchase', PRODUCT_CHANGE: 'Plan change', CANCELLATION: 'Refund', REFUND_REVERSED: 'Refund reversed' }[x.type] || x.type)}</td>
           <td>${money(+x.price_usd)}</td><td>${money(+x.net)}</td><td class="muted" style="font-size:12px">${[x.gone ? 'Account deleted since' : '', x.source === 'backfill' ? 'Added from RevenueCat' : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">No sales yet.</div>'}
       </section>
@@ -4768,7 +4836,7 @@ async function family() {
 async function flydayPage() {
   crumb('<span>Jetpal</span><i>/</i><b>Overview</b>'); setNav('flyday');
   $('#view').innerHTML = `
-    <div class="page-title"><div style="display:flex;align-items:center;gap:14px"><img class="app-icon" src="icon-flyday.png" alt="" style="width:52px;height:52px;border-radius:12px"><div><h1>Jetpal</h1><div class="muted">Flight companion for everyday travelers · no accounts, so phones are counted by a random ID</div></div></div><a class="btn btn-ghost btn-small" href="https://expo.dev/accounts/jgdeleon22/projects/flyday" target="_blank" rel="noopener">Expo ↗</a></div>
+    <div class="page-title"><div style="display:flex;align-items:center;gap:14px"><img class="app-icon" src="icon-flyday.png" alt="" style="width:52px;height:52px;border-radius:12px"><div><h1>Jetpal</h1><div class="muted">Flight companion for everyday travelers · accounts are optional, so phones are counted by a random ID</div></div></div><div style="display:flex;gap:8px"><a class="btn btn-ghost btn-small" href="#/users/jetpal">Users</a><a class="btn btn-ghost btn-small" href="https://apps.apple.com/app/jetpal-flight-tracker/id6840188524" target="_blank" rel="noopener">App Store ↗</a><a class="btn btn-ghost btn-small" href="https://expo.dev/accounts/jgdeleon22/projects/flyday" target="_blank" rel="noopener">Expo ↗</a></div></div>
     <div id="ypane"><div class="muted">Loading…</div></div>`;
   const { data: f, error } = await sb.rpc('hub_flyday', { p_days: 30 });
   const pane = $('#ypane'); if (!pane) return;
@@ -4790,6 +4858,7 @@ async function flydayPage() {
       <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Phones using Jetpal</h3><span class="muted">Last 30 days</span></div><div class="lines" id="ychart"></div></section>
       <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>At a glance</h3></div>
         <a class="act" href="#/support" onclick="supApp = 'flyday'" style="color:inherit;text-decoration:none"><span class="ai" style="--c:${f.feedback_open ? '#D0393F' : 'var(--ink-3)'}">${IC.bug}</span><div class="at"><b>${n(f.feedback_open)} open message${f.feedback_open === 1 ? '' : 's'}</b><span>Bug reports and ideas from Settings → Send feedback · open in Support</span></div></a>
+        <a class="act" href="#/users/jetpal" style="color:inherit;text-decoration:none"><span class="ai" style="--c:var(--green)">${IC.card}</span><div class="at"><b>${n(f.plus_paying)} Jetpal Plus subscriber${f.plus_paying === 1 ? '' : 's'}${f.plus_trials ? ` · ${n(f.plus_trials)} on the free trial` : ''}</b><span>$14.99 a year (1-week free trial) or $1.99 a month · see accounts and Plus in Users</span></div></a>
         <a class="act" href="https://orvixstudios.net/f.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="ai" style="--c:var(--blue)">${IC.key}</span><div class="at"><b>Shared flight page</b><span>orvixstudios.net/f.html ↗</span></div></a>
       </section>
     </div>
