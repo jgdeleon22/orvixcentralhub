@@ -1029,6 +1029,7 @@
       <a class="nav" data-nav="users" href="#/users"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 4.9 4.9"/></svg><span>Users &amp; Access</span></a>
       <a class="nav" data-nav="analytics" href="#/analytics"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></a>
       <a class="nav" data-nav="insights" href="#/insights"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Insights</span></a>
+      <a class="nav" data-nav="growth" href="#/growth"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Growth</span></a>
       <a class="nav" data-nav="support" href="#/support"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Support</span><em id="nav-bugs"></em></a>
       <a class="nav" data-nav="announce" href="#/announce"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Announcements</span></a>
       <a class="nav" data-nav="health" href="#/health"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg><span>System health</span></a>
@@ -1433,6 +1434,7 @@ function route() {
   if (h.startsWith('#/users')) return usersPage(h.split('/')[2] || 'aero');
   if (h.startsWith('#/analytics')) return analyticsPage();
   if (h.startsWith('#/insights')) return insightsPage();
+  if (h.startsWith('#/growth')) return growthPage();
   if (h.startsWith('#/announce')) return announcePage();
   if (h.startsWith('#/support')) return supportPage();
   if (h.startsWith('#/audit')) return auditPage();
@@ -1861,12 +1863,28 @@ async function healthPage() {
   crumb('<b>System health</b>'); setNav('health');
   $('#view').innerHTML = `<div class="page-title"><div><h1>System health</h1><div class="muted">Live checks from this browser, refreshed when you open this page.</div></div></div>
     <section class="panel" style="max-width:720px"><div id="hl"><div class="muted">Checking…</div></div>
-    <div class="note">Uptime history needs a monitoring service; these are live checks only.</div></section>`;
+    <div class="note">Live checks from this browser.</div></section>
+    <div class="sec" style="margin-top:22px"><h2>Server checks</h2><span class="muted">Every 10 minutes, all day; you get an email and a push when one goes down</span></div>
+    <section class="panel" style="max-width:720px"><div id="hl-srv"><div class="muted">Loading…</div></div></section>
+    <div class="sec" style="margin-top:22px"><h2>Limits</h2><span class="muted">How close you are to what you pay for</span></div>
+    <section class="panel" style="max-width:720px"><div id="hl-lim"><div class="muted">Loading…</div></div></section>`;
   health.last = null;
-  const rs = await health();
+  const [rs, lim] = await Promise.all([health(), sb.rpc('hub_limits').then((x) => x, (e) => ({ error: e }))]);
   $('#hl').innerHTML = rs.map((r) => `<div class="hrow"><span style="color:var(--ink-2);width:20px;height:20px;display:inline-flex">${r.icon}</span>
     <div class="hn"><b>${esc(r.name)}</b><span>${esc(r.sub)}${r.ok ? ` · ${r.ms} ms` : ` · ${esc(r.why)}`}</span></div>
     <span class="hs ${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Healthy' : 'Problem'}</span></div>`).join('');
+  const srv = $('#hl-srv'), lm = $('#hl-lim'); if (!srv || !lm) return;
+  if (lim.error) { srv.innerHTML = lm.innerHTML = `<div class="muted">${esc(failMsg(lim.error))}</div>`; return; }
+  const L = lim.data;
+  const CHECK_NAMES = { db: 'Database', auth: 'Sign-in', fn: 'App services', site: 'orvixaero.com', gridsite: 'orvixgrid.com', griddb: 'Orvix Grid backend', jetpaldb: 'Jetpal backend',
+    hubsite: 'orvixcentralhub.com', studios: 'orvixstudios.net', santa: 'orvixsantatracker.com', flightdata: 'Flight data (AeroDataBox)' };
+  srv.innerHTML = (L.checks || []).map((c) => `<div class="hrow"><span style="color:var(--ink-2);width:20px;height:20px;display:inline-flex">${IC.globe}</span>
+    <div class="hn"><b>${esc(CHECK_NAMES[c.check_id] || c.check_id)}</b><span>Up ${c.up_24h}% of the last 24 hours · checked ${esc(ago(c.at))}${c.ok ? ` · ${c.ms} ms` : ` · ${esc(c.note || 'not responding')}`}</span></div>
+    <span class="hs ${c.ok ? 'ok' : 'bad'}">${c.ok ? 'Healthy' : 'Problem'}</span></div>`).join('') || '<div class="muted">No server checks yet.</div>';
+  const FEED = { aerodatabox: 'AeroDataBox (flight lookups)', aviationstack: 'Aviationstack (backup flight data)', flightaware: 'FlightAware (live flights)' };
+  const bar = (used, max) => { const p = max ? Math.min(100, Math.round((used / max) * 100)) : 0; return `<div style="height:8px;border-radius:5px;background:var(--line);margin-top:6px"><div style="height:8px;border-radius:5px;width:${p}%;background:${p > 85 ? '#D0393F' : p > 60 ? 'var(--orange)' : 'var(--green)'}"></div></div>`; };
+  lm.innerHTML = `<div class="hrow" style="display:block"><b>Database</b> <span class="muted">${L.db_mb} MB of ${(L.db_limit_mb / 1024).toFixed(0)} GB included</span>${bar(L.db_mb, L.db_limit_mb)}</div>
+    ${(L.quota || []).map((q) => `<div class="hrow" style="display:block"><b>${esc(FEED[q.service] || q.service)}</b> <span class="muted">${num(q.calls_month)} calls this month · ${num(q.calls_today)} today${q.lim ? ` · ${num(q.remaining)} of ${num(q.lim)} left` : ''}</span>${q.lim ? bar(q.lim - (q.remaining ?? q.lim), q.lim) : ''}</div>`).join('')}`;
 }
 
 function failMsg(e) {
@@ -3369,6 +3387,9 @@ async function adsPage() {
   let n; try { n = await getNote('ads'); } catch (e) { $('#pane').innerHTML = `<div class="empty">${esc(failMsg(e))}</div>`; return; }
   const rows = (n.rows || []).map((x) => ({ ...x }));
   const pane = $('#pane'); if (!pane) return;
+  // Apple Ads and Meta numbers fill in automatically above the hand-typed weeks.
+  pane.insertAdjacentHTML('beforebegin', '<div id="ads-auto"></div>');
+  adsAuto($('#ads-auto')).catch(() => {});
   const per = (a, b) => (b ? money(a / b) : '–');
   const render = () => {
     rows.sort((a, b) => (a.week < b.week ? 1 : -1));
@@ -3402,6 +3423,132 @@ async function adsPage() {
     pane.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => { if (confirm('Remove this week?')) { rows.splice(+b.dataset.rm, 1); save('Removed.'); } }; });
   };
   render();
+}
+
+// ---------- Growth: App Store, reviews, retention, subscriptions, app health ----------
+const GAPP = { aero: ['Orvix Aero', 'icon-aero.png'], family: ['Orvix Family', 'icon-family.png'], cabin: ['Orvix Cabin', 'icon-cabin.png'], jetpal: ['Jetpal', 'icon-flyday.png'] };
+const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '–');
+const num = (v) => Number(v || 0).toLocaleString();
+// What hub-collect still needs from Jorge, in plain words.
+function collectNeeds(c) {
+  if (!c) return ['The first collection hasn’t run yet. Press Refresh data.'];
+  const out = [];
+  const appErr = String(c.appstore?.error || '');
+  if (/does not allow/i.test(appErr)) out.push('Download sources and crashes: App Store Connect needs an <b>Admin</b> API key (Users and Access → Integrations → App Store Connect API). Your current key can read reviews but not these reports.');
+  else if (appErr) out.push('App Store reports: ' + esc(appErr));
+  for (const n of c.appstore?.notes || []) out.push(esc(n));
+  if (c.apple_ads?.need) out.push('Apple Ads: upload the public key from your Desktop (“Apple Ads public key.txt”) in Apple Ads → Account Settings → API, then send Claude the client ID, team ID and key ID it shows.');
+  else if (c.apple_ads?.error) out.push('Apple Ads: ' + esc(c.apple_ads.error));
+  if (c.meta?.need) out.push('Meta: add a Marketing API token with ads_read (META_ACCESS_TOKEN) and your ad account ID (META_AD_ACCOUNT_ID) to Supabase → Edge Functions → Secrets.');
+  else if (c.meta?.error) out.push('Meta: ' + esc(c.meta.error));
+  if (c.reviews?.error) out.push('Reviews: ' + esc(c.reviews.error));
+  return out;
+}
+async function growthPage() {
+  crumb('<b>Growth</b>'); setNav('growth');
+  $('#view').innerHTML = `<div class="page-title"><div><h1>Growth</h1><div class="muted">Where downloads come from, what people say, whether they come back, and how the apps hold up. Updates every hour.</div></div>
+    <button class="btn btn-ghost btn-small" id="gr-refresh">Refresh data</button></div><div id="pane"><div class="muted">Loading…</div></div>`;
+  $('#gr-refresh').onclick = async () => {
+    const b = $('#gr-refresh'); b.disabled = true; b.textContent = 'Collecting…';
+    const { error } = await sb.functions.invoke('hub-collect', { body: { days: 30 } });
+    if (error) toast('Couldn’t refresh: ' + (error.message || error)); else toast('Updated.');
+    growthPage();
+  };
+  const [src, rv, ret, sub, hl] = await Promise.all([
+    sb.rpc('hub_store_sources', { p_days: 30 }), sb.rpc('hub_reviews', { p_limit: 100 }), sb.rpc('hub_retention', { p_days: 90 }), sb.rpc('hub_sub_health'), sb.rpc('hub_app_health'),
+  ].map((p) => p.then((x) => x, (e) => ({ error: e }))));
+  const pane = $('#pane'); if (!pane) return;
+  const err = [src, rv, ret, sub, hl].find((x) => x.error);
+  if (err) { pane.innerHTML = `<div class="empty">${esc(failMsg(err.error))}</div>`; return; }
+  const S = src.data, R = rv.data, T = ret.data, U = sub.data, H = hl.data;
+  const needs = collectNeeds(S.collect);
+  const appHead = (k) => `<img src="${GAPP[k][1]}" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:8px">${GAPP[k][0]}`;
+
+  // 1. App Store funnel and sources.
+  const storeApps = Object.keys(GAPP).filter((k) => S.apps[k]);
+  const storeHtml = storeApps.length ? storeApps.map((k) => {
+    const a = S.apps[k];
+    return `<section class="panel" style="margin-bottom:14px"><div class="sec" style="margin-bottom:8px"><h3>${appHead(k)}</h3><span class="muted">Last 30 days</span></div>
+      <div class="tiles">${tileHtml(IC.active, 'var(--blue)', 'Seen in the App Store', num(a.impressions), 'search, browse and ads')}
+        ${tileHtml(IC.users, 'var(--violet)', 'Opened the page', num(a.page_views), `${pct(a.page_views, a.impressions)} of those who saw it`)}
+        ${tileHtml(IC.phone, 'var(--green)', 'Downloaded', num(a.downloads), `${pct(a.downloads, a.page_views)} of page visitors · ${num(a.redownloads)} came back`)}</div>
+      <table class="tbl"><thead><tr><th>From</th><th>Seen</th><th>Page views</th><th>Downloads</th></tr></thead><tbody>
+      ${(a.sources || []).map((s) => `<tr><td class="em">${esc(s.source)}</td><td>${num(s.impressions)}</td><td>${num(s.page_views)}</td><td>${num(s.downloads)}</td></tr>`).join('')}</tbody></table>
+      <div class="lines" id="gr-ch-${k}" style="margin-top:10px"></div></section>`;
+  }).join('') : `<div class="empty" style="margin-bottom:14px">No App Store numbers yet.${needs.length ? '' : ' Apple’s first daily reports show up a day or two after they’re turned on.'}</div>`;
+
+  // 2. Reviews, newest first, with an answer box.
+  const revApps = R.apps || {};
+  const reviewsHtml = `<div class="tiles">${Object.keys(GAPP).map((k) => tileHtml(IC.msg, 'var(--orange)', GAPP[k][0], revApps[k] ? `${revApps[k].avg}★` : '–', revApps[k] ? `${revApps[k].count} review${revApps[k].count === 1 ? '' : 's'} · ${revApps[k].unanswered} not answered` : 'No written reviews yet')).join('')}</div>
+    ${(R.list || []).length ? (R.list || []).map((r) => `<div class="panel" style="margin-bottom:10px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <b>${'★'.repeat(r.rating || 0)}<span class="muted">${'★'.repeat(5 - (r.rating || 0))}</span> ${esc(r.title || '')}</b>
+      <span class="muted" style="font-size:12px">${esc(GAPP[r.app]?.[0] || r.app)} · ${esc(r.nickname || '')} · ${esc(r.territory || '')} · ${esc(ago(r.at))}</span></div>
+      <p style="margin:6px 0 8px">${esc(r.body || '')}</p>
+      ${r.response ? `<div class="note" style="margin:0">Your answer${r.response_state === 'PUBLISHED' ? '' : ' (waiting for Apple to publish)'}: ${esc(r.response)}</div>` : ''}
+      <details><summary class="link" style="cursor:pointer">${r.response ? 'Change the answer' : 'Answer'}</summary>
+        <textarea data-rv="${esc(r.id)}" rows="3" maxlength="5970" style="width:100%;margin-top:8px" placeholder="Thanks for the review…">${esc(r.response || '')}</textarea>
+        <button class="btn btn-primary btn-small" data-rv-send="${esc(r.id)}" style="margin-top:6px">Send to the App Store</button></details></div>`).join('') : '<div class="muted">No written reviews on any app yet. Star-only ratings don’t come with text, so they don’t show here.</div>'}`;
+
+  // 3. Retention.
+  const retRow = (k) => { const t = T[k]; if (!t) return ''; const c = (x) => x.eligible ? `<b>${pct(x.back, x.eligible)}</b> <span class="muted">(${x.back} of ${x.eligible})</span>` : '<span class="muted">too early</span>';
+    return `<tr><td class="em">${appHead(k)}</td><td>${num(t.new)}</td><td>${c(t.day1)}</td><td>${c(t.week1)}</td><td>${c(t.month1)}</td></tr>`; };
+  const retHtml = `<table class="tbl"><thead><tr><th>App</th><th>New (90 days)</th><th>Back the next day</th><th>Back within a week</th><th>Still using after a week (days 8–30)</th></tr></thead>
+    <tbody>${Object.keys(GAPP).map(retRow).join('')}</tbody></table>
+    <p class="note">Orvix apps count a person once a day when they open the app; Jetpal counts phones. “Too early” means nobody is old enough yet to measure.</p>`;
+
+  // 4. Subscriptions.
+  const l30 = U.last30 || {};
+  const subRow = (k, name) => { const u = U[k] || {}, l = l30[k] || {};
+    return `<tr><td class="em">${appHead(k === 'aero' ? 'aero' : k)}${name ? '' : ''}</td><td>${num(u.paying)}</td><td>${k === 'jetpal' ? `${num(u.trials)}${u.trials_ending_3d ? ` <span class="muted">(${u.trials_ending_3d} end in 3 days)</span>` : ''}` : '–'}</td>
+      <td>${num(u.renewing_7d)}</td><td>${num(u.ending)}</td><td>${num(l.new)} new · ${num(l.renewals)} renewals · ${num(l.refunds)} refunds</td><td>${money(+(l.gross || 0))}</td></tr>`; };
+  const subHtml = `<table class="tbl"><thead><tr><th>App</th><th>Paying</th><th>On free trial</th><th>Renew in 7 days</th><th>Cancelled, still active</th><th>Last 30 days</th><th>Sales (30 days)</th></tr></thead>
+    <tbody>${['aero', 'cabin', 'jetpal'].map((k) => subRow(k)).join('')}</tbody></table>
+    ${(U.months || []).length ? `<div class="lines" id="gr-months" style="margin-top:12px"></div>` : ''}
+    <p class="note">“Cancelled, still active” turned off auto-renew but keep access until their period ends: a good list to win back.</p>`;
+
+  // 5. App health.
+  const upd = H.updates || {};
+  const healthHtml = `<div class="tiles">${Object.keys(GAPP).map((k) => { const u = upd[k]; return tileHtml(IC.phone, 'var(--green)', GAPP[k][0], u ? pct(u.on_latest, u.total) : '–', u ? `on the newest update (${esc(u.latest)}) · ${u.on_latest} of ${u.total} iPhones` : 'No phones yet'); }).join('')}</div>
+    ${(H.crashes || []).length ? `<table class="tbl"><thead><tr><th>App</th><th>Version</th><th>Crashes (14 days)</th><th>Phones</th><th>Last</th></tr></thead><tbody>
+      ${H.crashes.map((c) => `<tr><td class="em">${esc(GAPP[c.app]?.[0] || c.app)}</td><td>${esc(c.version)}</td><td><b>${num(c.crashes)}</b></td><td>${num(c.devices)}</td><td>${esc(c.last_day)}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="muted">${H.crash_days ? 'No crashes in the last 14 days.' : 'Crash counts come from Apple’s daily reports (same Admin key as download sources).'}</div>`}`;
+
+  pane.innerHTML = `
+    ${needs.length ? `<section class="panel" style="margin-bottom:18px;border-color:var(--orange)"><div class="sec" style="margin-bottom:6px"><h3>To finish setting up</h3></div>${needs.map((n) => `<p style="margin:0 0 8px">• ${n}</p>`).join('')}
+      ${S.collect?.at ? `<div class="muted" style="font-size:12px">Last collected ${esc(ago(S.collect.at))}</div>` : ''}</section>` : ''}
+    <div class="sec"><h2>App Store: where downloads come from</h2><span class="muted">${S.last_day ? 'Apple’s numbers through ' + esc(S.last_day) : ''}</span></div>${storeHtml}
+    <div class="sec"><h2>Reviews</h2><span class="muted">All apps, newest first</span></div><section class="panel" style="margin-bottom:18px">${reviewsHtml}</section>
+    <div class="sec"><h2>Do people come back?</h2></div><section class="panel" style="margin-bottom:18px">${retHtml}</section>
+    <div class="sec"><h2>Subscriptions</h2><span class="muted"><a href="#/revenue">Revenue →</a></span></div><section class="panel" style="margin-bottom:18px">${subHtml}</section>
+    <div class="sec"><h2>App health</h2><span class="muted">Updates reaching phones, and crashes by version</span></div><section class="panel" style="margin-bottom:18px">${healthHtml}</section>`;
+
+  for (const k of storeApps) { const d = S.apps[k].daily || []; if (d.length > 1) drawLines($('#gr-ch-' + k), d, [{ key: 'impressions', label: 'Seen', color: '#368BFF', area: true }, { key: 'downloads', label: 'Downloads', color: '#13824B' }], { height: 180 }); }
+  if ((U.months || []).length && $('#gr-months')) drawLines($('#gr-months'), U.months.map((m) => ({ day: m.month + '-01', aero: +m.aero, cabin: +m.cabin, jetpal: +m.jetpal })),
+    [{ key: 'aero', label: 'Orvix Aero', color: '#F76E19' }, { key: 'cabin', label: 'Orvix Cabin', color: '#8B5CF6' }, { key: 'jetpal', label: 'Jetpal', color: '#368BFF' }], { height: 180 });
+  pane.querySelectorAll('[data-rv-send]').forEach((b) => { b.onclick = async () => {
+    const id = b.dataset.rvSend, ta = pane.querySelector(`textarea[data-rv="${CSS.escape(id)}"]`), text = ta.value.trim();
+    if (text.length < 2) return toast('Write an answer first.');
+    if (!confirm('Send this answer? It shows publicly under the review on the App Store.')) return;
+    b.disabled = true; b.textContent = 'Sending…';
+    const { data, error } = await sb.functions.invoke('hub-insights', { body: { action: 'reply', review_id: id, text } });
+    if (error || data?.error) { toast('Apple didn’t take it: ' + (data?.error || error.message)); b.disabled = false; b.textContent = 'Send to the App Store'; return; }
+    toast('Sent. Apple publishes it within a day.'); growthPage();
+  }; });
+}
+
+// Ad results from Apple Ads and Meta (filled by hub-collect), shown above the weeks typed in by hand.
+async function adsAuto(el) {
+  const { data: a, error } = await sb.rpc('hub_ads_results', { p_days: 30 });
+  if (!el.isConnected) return;
+  if (error) { el.innerHTML = ''; return; }
+  const cps = a.new_paid ? money(+a.total_spend / a.new_paid) : '–';
+  el.innerHTML = `<div class="sec"><h2>Automatic: last 30 days</h2><span class="muted">From Apple Ads and Meta, every hour</span></div>
+    <div class="tiles">${tileHtml(IC.card, 'var(--orange)', 'Spent', money(+a.total_spend), 'Apple Ads + Meta')}
+      ${tileHtml(IC.phone, 'var(--green)', 'Installs from ads', num(a.total_installs), a.total_installs ? `${money(+a.total_spend / a.total_installs)} per install` : 'Shows once ads are connected')}
+      ${tileHtml(IC.users, 'var(--violet)', 'New paying subscribers', num(a.new_paid), `${cps} of ad spend per subscriber (all apps)`)}</div>
+    ${a.campaigns.length ? `<table class="tbl" style="margin-bottom:18px"><thead><tr><th>Where</th><th>Campaign</th><th>Spent</th><th>Seen</th><th>Taps</th><th>Installs</th><th>Per install</th></tr></thead><tbody>
+      ${a.campaigns.map((c) => `<tr><td class="em">${c.channel === 'apple' ? 'Apple Ads' : c.channel === 'meta' ? 'Facebook / Instagram' : esc(c.channel)}</td><td>${esc(c.campaign)}</td><td>${money(+c.spend)}</td><td>${num(c.impressions)}</td><td>${num(c.clicks)}</td><td>${num(c.installs)}</td><td>${c.cpi != null ? money(+c.cpi) : '–'}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="note" style="margin-bottom:18px">${collectNeeds(a.collect).filter((n) => /Apple Ads|Meta/.test(n)).join('<br>') || 'No ad spend in the last 30 days.'}</div>`}`;
 }
 
 // ---------- Revenue ----------
