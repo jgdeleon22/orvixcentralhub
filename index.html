@@ -1930,6 +1930,7 @@ async function aero(tab) {
     if (tab === 'waitlist') return waitlist(await loadWaitlist());
     if (tab === 'android') return androidTesters(await loadPeople());
     bugs(f);
+    appCards('aero', 'Orvix Aero', ['aero', '/']).catch(() => {});
   } catch (e) { $('#pane').innerHTML = `<div class="empty">${esc(failMsg(e))}</div>`; }
 }
 
@@ -3423,6 +3424,42 @@ async function adsPage() {
     pane.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => { if (confirm('Remove this week?')) { rows.splice(+b.dataset.rm, 1); save('Removed.'); } }; });
   };
   render();
+}
+
+// ---------- App pages: the app's users and its web page, in the website-card style ----------
+// web: [site key, path] for the app's own page on a website, or null.
+const PLAT_NAME = { ios: 'iPhone', android: 'Android', web: 'Web', windows: 'Windows', macos: 'Mac' };
+async function appCards(app, label, web, days = 30) {
+  const view = $('#view'); if (!view) return;
+  view.insertAdjacentHTML('beforeend', `<div class="sec" style="margin-top:24px"><h2>${esc(label)}: people and web page</h2><span class="muted">Last ${days} days</span></div><div id="appcards-${app}"><div class="muted">Loading…</div></div>`);
+  const [u, p] = await Promise.all([sb.rpc('hub_app_users', { p_app: app, p_days: days }), web ? sb.rpc('hub_page_traffic', { p_site: web[0], p_prefix: web[1], p_days: days }) : Promise.resolve(null)]);
+  const el = $('#appcards-' + app); if (!el) return;
+  const list = (rows, name, val) => rows.length ? rows.map((x) => `<div class="li"><span>${esc(name(x))}</span><b>${num(val(x))}</b></div>`).join('') : '<div class="muted">None yet</div>';
+  let html = '';
+  if (u && !u.error) {
+    const U = u.data, total = U.platforms.reduce((s, x) => s + x.n, 0) || 1;
+    html += `<section class="panel site-card"><div class="site-head"><h3>${esc(label)} users</h3><span class="muted">${app === 'jetpal' ? 'phones (no account needed)' : 'people, once a day when they open the app'}</span></div>
+      <div class="kpis"><div><b>${num(U.today)}</b><span>today</span></div><div><b>${num(U.unique)}</b><span>${app === 'jetpal' ? 'phones' : 'people'}, ${days} days</span></div>
+        <div><b>${num(U.new)}</b><span>new in ${days} days</span></div><div><b>${num(U.all_time)}</b><span>all time</span></div></div>
+      <div class="lines" id="appu-${app}"></div>
+      <div class="two-lists"><div><h4>On</h4>${list(U.platforms, (x) => `${PLAT_NAME[x.platform] || x.platform} · ${Math.round((100 * x.n) / total)}%`, (x) => x.n)}</div>
+        <div><h4>How they found it (App Store)</h4>${U.store_sources.length ? list(U.store_sources, (x) => x.source, (x) => x.downloads) : '<div class="muted">Shows once Apple’s download reports are connected (Growth page)</div>'}</div></div>
+      <div class="two-lists"><div><h4>Versions in use</h4>${list(U.versions, (x) => x.version, (x) => x.n)}</div><div></div></div></section>`;
+  }
+  if (p && !p.error) {
+    const P = p.data, url = `https://${web[0] === 'aero' ? 'orvixaero.com' : web[0]}${web[1]}`;
+    html += `<section class="panel site-card"><div class="site-head"><h3>${esc(url.replace('https://', ''))}</h3><a class="muted" href="${url}" target="_blank" rel="noopener">Open ↗</a></div>
+      <div class="kpis"><div><b>${num(P.today)}</b><span>visitors today</span></div><div><b>${num(P.visitors)}</b><span>visitors, ${days} days</span></div>
+        <div><b>${num(P.views)}</b><span>page views</span></div><div><b>${P.mobile ?? '–'}${P.mobile == null ? '' : '%'}</b><span>on phones</span></div></div>
+      <div class="lines" id="appw-${app}"></div>
+      <div class="two-lists"><div><h4>Where they’re from</h4>${whereHtml(P)}</div><div><h4>How they got here</h4>${howHtml(P)}</div></div>
+      <div class="two-lists"><div><h4>Top pages</h4>${list(P.pages, (x) => x.path, (x) => x.visitors)}</div><div><h4>Top sites linking here</h4>${list(P.referrers, (x) => x.site, (x) => x.visitors)}</div></div></section>`;
+  } else if (web === null) {
+    html += `<section class="panel"><div class="muted">${esc(label)} doesn’t have its own web page yet.</div></section>`;
+  }
+  el.innerHTML = html || '<div class="muted">Nothing to show yet.</div>';
+  if (u && !u.error && $('#appu-' + app)) drawLines($('#appu-' + app), u.data.daily, [{ key: 'users', label: 'Users', color: '#0B63C5', area: true }, { key: 'new', label: 'New', color: '#13824B' }], { height: 200 });
+  if (p && !p.error && $('#appw-' + app)) drawLines($('#appw-' + app), p.data.daily, [{ key: 'visitors', label: 'Visitors', color: '#0B63C5' }, { key: 'views', label: 'Page views', color: '#A78BFA', dash: true }], { height: 200 });
 }
 
 // ---------- Growth: App Store, reviews, retention, subscriptions, app health ----------
@@ -5002,6 +5039,7 @@ async function family() {
     <div id="launch"></div>`;
   launchList('family');
   drawChart($('#chart'), (f.daily || []).map((d) => ({ day: d.day, signups: d.joined })));
+  appCards('family', 'Orvix Family', ['aero', '/family/']).catch(() => {});
 }
 
 // ---------- Orvix Cabin (flight attendants) ----------
@@ -5040,6 +5078,7 @@ async function flydayPage() {
     </div>
     <p class="note">A phone counts once a day when Jetpal opens. It's a random ID made on the phone, never linked to a name, email or Apple ID. Replies you write in Support show up in the app under Send feedback.</p>`;
   const rows = (f.daily || []).map((r) => ({ day: r.day, active: r.active, joined: r.joined }));
+  appCards('jetpal', 'Jetpal', ['aero', '/jetpal/']).catch(() => {});
   if (rows.length) drawLines($('#ychart'), rows, [{ key: 'active', label: 'Phones that opened Jetpal', color: '#368BFF', area: true }, { key: 'joined', label: 'New phones', color: '#13824B' }], { height: 230 });
 }
 
@@ -5073,6 +5112,7 @@ async function cabin() {
     <div id="launch"></div>`;
   launchList('cabin');
   drawChart($('#chart'), (f.daily || []).map((d) => ({ day: d.day, signups: d.joined })));
+  appCards('cabin', 'Orvix Cabin', ['aero', '/cabin/']).catch(() => {});
 }
 
 check();
