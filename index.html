@@ -3548,7 +3548,32 @@ async function adsAuto(el) {
       ${tileHtml(IC.users, 'var(--violet)', 'New paying subscribers', num(a.new_paid), `${cps} of ad spend per subscriber (all apps)`)}</div>
     ${a.campaigns.length ? `<table class="tbl" style="margin-bottom:18px"><thead><tr><th>Where</th><th>Campaign</th><th>Spent</th><th>Seen</th><th>Taps</th><th>Installs</th><th>Per install</th></tr></thead><tbody>
       ${a.campaigns.map((c) => `<tr><td class="em">${c.channel === 'apple' ? 'Apple Ads' : c.channel === 'meta' ? 'Facebook / Instagram' : esc(c.channel)}</td><td>${esc(c.campaign)}</td><td>${money(+c.spend)}</td><td>${num(c.impressions)}</td><td>${num(c.clicks)}</td><td>${num(c.installs)}</td><td>${c.cpi != null ? money(+c.cpi) : '–'}</td></tr>`).join('')}</tbody></table>`
-      : `<div class="note" style="margin-bottom:18px">${collectNeeds(a.collect).filter((n) => /Apple Ads|Meta/.test(n)).join('<br>') || 'No ad spend in the last 30 days.'}</div>`}`;
+      : `<div class="note" style="margin-bottom:18px">${collectNeeds(a.collect).filter((n) => /Apple Ads|Meta/.test(n)).join('<br>') || 'No ad spend in the last 30 days.'}</div>`}
+    <div id="ads-daily"></div>`;
+  adsDaily($('#ads-daily'), !!a.campaigns.some((c) => c.channel === 'apple'), !!a.campaigns.some((c) => c.channel === 'meta')).catch(() => {});
+}
+
+// Day by day: what the ads say next to what really happened (Jetpal).
+async function adsDaily(el, hasApple, hasMeta) {
+  const { data: rows, error } = await sb.rpc('hub_ads_daily', { p_days: 21 });
+  if (!el.isConnected || error) return;
+  const sum = (k) => rows.reduce((s, r) => s + (+r[k] || 0), 0);
+  const inst = sum('apple_installs'), opened = sum('jetpal_new'), dl = sum('jetpal_downloads'), vis = sum('ad_visitors');
+  const ref = inst || dl; // Apple's installs when connected, else App Store downloads
+  const off = (on) => (on ? '' : ' <span class="muted" style="font-size:11px">(connect)</span>');
+  el.innerHTML = `<div class="sec"><h2>Ads vs. what really happened: Jetpal</h2><span class="muted">Last 21 days</span></div>
+    <section class="panel" style="margin-bottom:18px">
+    <p style="margin:0 0 10px">${ref ? `<b>${opened} of ${ref}</b> ${inst ? 'ad installs' : 'App Store downloads'} have opened Jetpal (${Math.round((100 * opened) / ref)}%). The rest installed but haven’t opened it yet.` : `<b>${opened}</b> new Jetpal phones opened the app, and <b>${vis}</b> people came to the website from the Facebook/Instagram ad.`}
+      A phone only counts once someone opens the app; website visitors from Facebook can’t be followed into the App Store, so compare the days.</p>
+    <table class="tbl"><thead><tr><th>Day</th><th>Apple Ads${off(hasApple)}</th><th>Facebook / Instagram${off(hasMeta)}</th><th>Ad visitors on the website</th><th>App Store downloads</th><th>New phones that opened Jetpal</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td class="em">${esc(new Date(r.day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }))}</td>
+      <td>${hasApple ? `${money(+r.apple_spend)} · ${num(r.apple_installs)} installs` : '–'}</td>
+      <td>${hasMeta ? `${money(+r.meta_spend)} · ${num(r.meta_clicks)} clicks` : '–'}</td>
+      <td>${num(r.ad_visitors)}</td><td>${r.jetpal_downloads ? num(r.jetpal_downloads) : '–'}</td><td><b>${num(r.jetpal_new)}</b></td></tr>`).join('')}</tbody></table>
+    <div class="lines" id="ads-daily-ch" style="margin-top:12px"></div></section>`;
+  const series = [{ key: 'ad_visitors', label: 'Ad visitors on the website', color: '#4A52CF' }, { key: 'jetpal_new', label: 'New phones that opened Jetpal', color: '#13824B', area: true }];
+  if (hasApple) series.push({ key: 'apple_installs', label: 'Apple Ads installs', color: '#0B63C5' });
+  drawLines($('#ads-daily-ch'), [...rows].reverse().map((r) => ({ ...r, ad_visitors: +r.ad_visitors, jetpal_new: +r.jetpal_new, apple_installs: +r.apple_installs })), series, { height: 200 });
 }
 
 // ---------- Revenue ----------
