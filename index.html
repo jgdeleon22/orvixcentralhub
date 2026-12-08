@@ -3479,6 +3479,8 @@ function collectNeeds(c) {
   if (c.meta?.need) out.push('Meta: add a Marketing API token with ads_read (META_ACCESS_TOKEN) and your ad account ID (META_AD_ACCOUNT_ID) to Supabase → Edge Functions → Secrets.');
   else if (c.meta?.error) out.push('Meta: ' + esc(c.meta.error));
   if (c.reviews?.error) out.push('Reviews: ' + esc(c.reviews.error));
+  if (c.admob?.need) out.push('AdMob: press <b>Connect AdMob</b> on the Revenue page and sign in as orbixgridadmin@gmail.com.');
+  else if (c.admob?.error) out.push('AdMob: ' + esc(c.admob.error));
   return out;
 }
 async function growthPage() {
@@ -3672,6 +3674,60 @@ async function revenuePage() {
     $('#rv-save').onclick = async () => { try { await setNote('prices', prices); toast('Prices saved.'); render(); } catch (e) { toast(e.message); } };
   };
   render();
+  pane.insertAdjacentHTML('afterend', '<div id="admob-rev"></div>');
+  admobCard($('#admob-rev')).catch(() => {});
+}
+
+// ---------- AdMob: what Jetpal's ads earn (hub-collect reads it hourly) ----------
+const ADMOB_MSG = { connected: 'AdMob connected. The numbers arrive in about a minute.', denied: 'AdMob wasn’t connected: access was declined.', expired: 'That AdMob link expired. Press Connect AdMob again.',
+  'no-admob': 'That Google account has no AdMob account. Use orbixgridadmin@gmail.com.', 'no-access': 'Google didn’t give read access. Press Connect AdMob again and allow it.', 'not-set-up': 'The Google sign-in client isn’t set up.', error: 'Couldn’t connect AdMob. Try again.' };
+const AD_FMT = { BANNER: 'Banner', INTERSTITIAL: 'Full-screen', REWARDED: 'Rewarded (extra trip)', REWARDED_INTERSTITIAL: 'Rewarded full-screen', NATIVE: 'Native', APP_OPEN: 'App open' };
+const cents = (v) => '$' + Number(v || 0).toFixed(2);
+async function admobConnect(btn) {
+  btn.disabled = true; btn.textContent = 'Opening Google…';
+  const { data, error } = await sb.functions.invoke('hub-admob', { body: { action: 'start' } });
+  if (error || !data?.url) { toast('Couldn’t start: ' + (error?.message || data?.error || 'try again')); btn.disabled = false; btn.textContent = 'Connect AdMob'; return; }
+  location.href = data.url;
+}
+async function admobCard(host, days = 30) {
+  if (!host) return;
+  host.innerHTML = `<div class="sec" style="margin-top:24px"><h2>Ad earnings (AdMob)</h2><span class="muted">Jetpal · last ${days} days</span></div><div class="admob-body"><div class="muted">Loading…</div></div>`;
+  const msg = (location.hash.match(/[?&]admob=([\w-]+)/) || [])[1];
+  if (msg) { toast(ADMOB_MSG[msg] || msg); history.replaceState(null, '', location.pathname + location.hash.replace(/[?&]admob=[\w-]+/, '')); }
+  const { data: A, error } = await sb.rpc('hub_admob', { p_days: days });
+  const body = $('.admob-body', host); if (!body) return;
+  if (error) { body.innerHTML = `<div class="muted">${esc(failMsg(error))}</div>`; return; }
+  if (!A.connected) {
+    body.innerHTML = `<section class="panel"><div class="connect"><b>Connect AdMob</b> to see what Jetpal’s ads earn, updated every hour. Sign in as <b>orbixgridadmin@gmail.com</b> and tap Allow. The Hub can only read reports; it can’t change anything in AdMob.</div>
+      <button class="btn btn-primary btn-small" style="margin-top:12px" data-admob-go>Connect AdMob</button></section>`;
+    $('[data-admob-go]', body).onclick = (e) => admobConnect(e.currentTarget);
+    return;
+  }
+  const P = A.period, err = A.collect?.error;
+  const ecpm = P.impressions ? (P.earnings / P.impressions) * 1000 : 0;
+  const when = A.collect?.at || A.collected_at;
+  body.innerHTML = `${err ? `<section class="panel" style="margin-bottom:14px"><div class="muted">Last AdMob check failed: ${esc(err)} ${/sign-in/i.test(err) ? '<button class="btn btn-ghost btn-small" data-admob-go>Connect AdMob</button>' : ''}</div></section>` : ''}
+    <div class="tiles">
+      ${tileHtml(IC.card, 'var(--green)', 'Today', cents(A.today), `${cents(A.yesterday)} yesterday`)}
+      ${tileHtml(IC.active, 'var(--blue)', 'This month', cents(A.month), `${cents(A.last_month)} last month · ${cents(A.all_time)} all time`)}
+      ${tileHtml(IC.globe, 'var(--violet)', 'Ads shown', num(P.impressions), P.requests ? `${pct(P.impressions, P.requests)} of ${num(P.requests)} times the app asked` : 'No ad requests yet')}
+      ${tileHtml(IC.db, 'var(--orange)', 'Per 1,000 ads shown', cents(ecpm), `${num(P.clicks)} tap${P.clicks === 1 ? '' : 's'} on ads`)}
+    </div>
+    <div class="lower" style="grid-template-columns:1.25fr 1fr">
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Ads per day</h3><span class="muted">AdMob’s days (Pacific time)</span></div><div class="lines" id="admob-chart"></div></section>
+      <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>By ad</h3><span class="muted">Last ${days} days</span></div>
+        ${A.units.length ? `<table class="tbl"><thead><tr><th>Ad</th><th>Shown</th><th>Earned</th></tr></thead><tbody>
+          ${A.units.map((u) => `<tr><td class="em">${esc(AD_FMT[u.format] || u.unit_name || u.format || 'Ad')}<div class="muted" style="font-size:12px;font-weight:400">${esc(u.unit_name || '')}${u.requests ? ` · asked ${num(u.requests)} times` : ''}</div></td><td>${num(u.impressions)}</td><td>${cents(u.earnings)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">No ads yet in this period.</div>'}
+      </section>
+    </div>
+    <p class="note">Estimated earnings from AdMob. Google pays once the balance passes $100, around the 21st of the next month. ${when ? `Checked ${esc(new Date(when).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. ` : ''}<a href="#" data-admob-refresh style="color:var(--ink-2)">Check now</a></p>`;
+  body.querySelectorAll('[data-admob-go]').forEach((b) => { b.onclick = (e) => admobConnect(e.currentTarget); });
+  $('[data-admob-refresh]', body).onclick = async (e) => {
+    e.preventDefault(); e.target.textContent = 'Checking…';
+    const { error: e1 } = await sb.functions.invoke('hub-collect', { body: { only: 'admob', days: 60 } });
+    if (e1) toast('Couldn’t check: ' + (e1.message || e1)); admobCard(host, days);
+  };
+  drawLines($('#admob-chart'), A.daily, [{ key: 'impressions', label: 'Ads shown', color: '#13824B', area: true }, { key: 'requests', label: 'Times the app asked', color: '#0B63C5', dashed: true }], { height: 220 });
 }
 
 // ---------- Developer: projects (developer role only) ----------
@@ -5079,6 +5135,8 @@ async function flydayPage() {
     <p class="note">A phone counts once a day when Jetpal opens. It's a random ID made on the phone, never linked to a name, email or Apple ID. Replies you write in Support show up in the app under Send feedback.</p>`;
   const rows = (f.daily || []).map((r) => ({ day: r.day, active: r.active, joined: r.joined }));
   appCards('jetpal', 'Jetpal', ['aero', '/jetpal/']).catch(() => {});
+  $('#view').insertAdjacentHTML('beforeend', '<div id="admob-jp"></div>');
+  admobCard($('#admob-jp')).catch(() => {});
   if (rows.length) drawLines($('#ychart'), rows, [{ key: 'active', label: 'Phones that opened Jetpal', color: '#368BFF', area: true }, { key: 'joined', label: 'New phones', color: '#13824B' }], { height: 230 });
 }
 
