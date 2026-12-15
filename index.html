@@ -1709,6 +1709,7 @@ async function home() {
       <section class="panel ov-acts"><div class="sec" style="margin-bottom:6px"><h3>Recent activity</h3><a class="muted" href="#/audit" style="color:var(--ink-2)">Audit log →</a></div><div id="acts"><div class="muted">Loading…</div></div></section>
       <section class="panel"><div class="sec" style="margin-bottom:6px"><h3>Systems</h3><a class="muted" href="#/health" style="color:var(--ink-2)">Details →</a></div><div class="chips" id="hl"><div class="muted">Checking…</div></div></section>
     </div>
+    <section class="panel" id="ov-rv-box" style="margin-top:16px"${canSee('reviews') ? '' : ' hidden'}><div class="sec" style="margin-bottom:8px"><h3>App reviews</h3><a class="muted" href="#/reviews" style="color:var(--ink-2)">All reviews →</a></div><div id="ov-rv"><div class="muted">Loading…</div></div></section>
     <div class="ov-row2 ov-row4">
       <section class="panel"><div class="sec" style="margin-bottom:8px"><h3>App Store</h3><a class="muted" href="#/insights" style="color:var(--ink-2)">Insights →</a></div><div id="asc"><div class="muted">Checking Apple…</div></div></section>
       <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>Waitlist</h3><a class="muted" href="#/aero/waitlist" style="color:var(--ink-2)">See list →</a></div><div id="ov-wait"><div class="muted">Loading…</div></div></section>
@@ -1716,6 +1717,7 @@ async function home() {
       <section class="panel"><div class="sec" style="margin-bottom:4px"><h3>YouTube · @orvixgrid</h3><a class="muted" href="#/insights" style="color:var(--ink-2)">Insights →</a></div><div id="ov-yt"><div class="muted">Loading…</div></div></section>
     </div>`;
   overviewExtras();
+  if (canSee('reviews')) overviewReviews().catch(() => { const el = $('#ov-rv'); if (el) el.innerHTML = '<div class="muted">Couldn’t load reviews.</div>'; });
   loadWaitlist(true).then((w) => { const el = $('#ov-wait'); if (el) el.innerHTML = `<div class="kr"><div><div class="kv" style="font-size:32px">${w.total}</div><div class="ks">${w.total === 1 ? 'person' : 'people'} on the orvixaero.com waitlist</div></div><span class="ks">${w.week ? '+' + w.week + ' this week' : 'No new signups this week'}</span></div>`; }).catch(() => { const el = $('#ov-wait'); if (el) el.innerHTML = '<div class="muted">Couldn’t load the waitlist.</div>'; });
 
   cache.daily = cache.daily || {};
@@ -3599,6 +3601,18 @@ function bindReviewAnswers(pane, reload) {
     if (error || data?.error) { toast('Apple didn’t take it: ' + (data?.error || error.message)); b.disabled = false; b.textContent = 'Send to the App Store'; return; }
     toast('Sent. Apple publishes it within a day.'); reload();
   }; });
+}
+// Overview card: star rating per app, and the newest written reviews.
+async function overviewReviews() {
+  const { data: R, error } = await sb.rpc('hub_reviews', { p_limit: 3 });
+  const el = $('#ov-rv'); if (!el) return;
+  if (error) throw error;
+  const rt = (R.collect?.ratings && !R.collect.ratings.error) ? R.collect.ratings : {}, w = R.apps || {};
+  const live = Object.keys(RAPP).filter((k) => rt[k]);
+  const icon = (k) => { const src = RAPP[k]?.[1] || rt[k]?.icon; return src ? `<img src="${esc(src)}" alt="" style="width:20px;height:20px;border-radius:5px">` : ''; };
+  const chips = live.map((k) => `<a class="chip" href="#/reviews/${k}">${icon(k)}${esc(RAPP[k][0])} <b>${rt[k].count ? rt[k].avg + '★' : '–'}</b><span class="muted">${rt[k].count ? `${rt[k].count} rating${rt[k].count === 1 ? '' : 's'}` : 'no ratings'}${w[k]?.unanswered ? ` · ${w[k].unanswered} to answer` : ''}</span></a>`).join('');
+  const list = (R.list || []).map((r) => `<a class="todo" href="#/reviews/${esc(r.app)}"><span class="at"><b>${'★'.repeat(r.rating || 0)} ${esc(r.title || '')}</b><span>${esc(RAPP[r.app]?.[0] || r.app)} · ${esc(ago(r.at))}${r.response ? ' · answered' : ' · not answered'} — ${esc((r.body || '').slice(0, 110))}</span></span><span class="go">›</span></a>`).join('');
+  el.innerHTML = `<div class="chips" style="margin-bottom:${list ? 10 : 0}px">${chips || '<span class="muted">Ratings show after the next hourly check.</span>'}</div>${list || '<div class="muted" style="font-size:13px">No written reviews yet. You’ll get a bell, email and push when one comes in.</div>'}`;
 }
 async function reviewsPage() {
   crumb('<b>App reviews</b>'); setNav('reviews');
