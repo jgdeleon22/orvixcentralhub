@@ -3583,8 +3583,9 @@ function reviewsBlock(R, opts = {}) {
   return `<div class="tiles">${keys.map(tile).join('')}</div>
     ${list.length ? list.map((r) => `<div class="panel" style="margin-bottom:10px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
       <b>${'★'.repeat(r.rating || 0)}<span class="muted">${'★'.repeat(5 - (r.rating || 0))}</span> ${esc(r.title || '')}</b>
-      <span class="muted" style="font-size:12px">${icon(r.app)}${esc(RAPP[r.app]?.[0] || r.app)} · ${esc(r.nickname || '')} · ${esc(r.territory || '')} · ${esc(ago(r.at))}</span></div>
-      <p style="margin:6px 0 8px">${esc(r.body || '')}</p>
+      <span class="muted" style="font-size:12px">${icon(r.app)}${esc(RAPP[r.app]?.[0] || r.app)} · ${esc(ago(r.at))}</span></div>
+      <div style="font-size:13px;margin-top:2px">By <b>${esc(r.nickname || 'App Store user')}</b>${r.territory ? ` <span class="muted">(${esc(r.territory)})</span>` : ''} <span class="muted">· ${esc(new Date(r.at).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }))}</span></div>
+      <p style="margin:6px 0 8px;white-space:pre-line">${esc(r.body || '')}</p>
       ${r.response ? `<div class="note" style="margin:0">Your answer${r.response_state === 'PUBLISHED' ? '' : ' (waiting for Apple to publish)'}: ${esc(r.response)}</div>` : ''}
       <details><summary class="link" style="cursor:pointer">${r.response ? 'Change the answer' : 'Answer'}</summary>
         <textarea data-rv="${esc(r.id)}" rows="3" maxlength="5970" style="width:100%;margin-top:8px" placeholder="Thanks for the review…">${esc(r.response || '')}</textarea>
@@ -3611,7 +3612,9 @@ async function overviewReviews() {
   const live = Object.keys(RAPP).filter((k) => rt[k]);
   const icon = (k) => { const src = RAPP[k]?.[1] || rt[k]?.icon; return src ? `<img src="${esc(src)}" alt="" style="width:20px;height:20px;border-radius:5px">` : ''; };
   const chips = live.map((k) => `<a class="chip" href="#/reviews/${k}">${icon(k)}${esc(RAPP[k][0])} <b>${rt[k].count ? rt[k].avg + '★' : '–'}</b><span class="muted">${rt[k].count ? `${rt[k].count} rating${rt[k].count === 1 ? '' : 's'}` : 'no ratings'}${w[k]?.unanswered ? ` · ${w[k].unanswered} to answer` : ''}</span></a>`).join('');
-  const list = (R.list || []).map((r) => `<a class="todo" href="#/reviews/${esc(r.app)}"><span class="at"><b>${'★'.repeat(r.rating || 0)} ${esc(r.title || '')}</b><span>${esc(RAPP[r.app]?.[0] || r.app)} · ${esc(ago(r.at))}${r.response ? ' · answered' : ' · not answered'} — ${esc((r.body || '').slice(0, 110))}</span></span><span class="go">›</span></a>`).join('');
+  const list = (R.list || []).map((r) => `<a class="todo" href="#/reviews/${esc(r.app)}" style="align-items:flex-start"><span class="at"><b>${'★'.repeat(r.rating || 0)}<span class="muted">${'★'.repeat(5 - (r.rating || 0))}</span> ${esc(r.title || '')}</b>
+    <span style="color:var(--ink);font-size:14px;margin:3px 0;white-space:pre-line">${esc(r.body || '')}</span>
+    <span>By <b>${esc(r.nickname || 'App Store user')}</b>${r.territory ? ` (${esc(r.territory)})` : ''} · ${esc(RAPP[r.app]?.[0] || r.app)} · ${esc(ago(r.at))} · ${r.response ? 'answered' : 'not answered yet'}</span></span><span class="go">›</span></a>`).join('');
   el.innerHTML = `<div class="chips" style="margin-bottom:${list ? 10 : 0}px">${chips || '<span class="muted">Ratings show after the next hourly check.</span>'}</div>${list || '<div class="muted" style="font-size:13px">No written reviews yet. You’ll get a bell, email and push when one comes in.</div>'}`;
 }
 async function reviewsPage() {
