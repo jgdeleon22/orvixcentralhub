@@ -268,7 +268,8 @@
   .prod2 footer { display: flex; gap: 8px; flex-wrap: wrap; }
   .ov-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-top: 18px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: rgba(16,42,72,.03); border: 1px solid var(--edge); font-size: 13.5px; }
-  .chip i { width: 8px; height: 8px; border-radius: 50%; background: #1A9455; } .chip.bad { border-color: rgba(248, 113, 113, .45); } .chip.bad i { background: #D0393F; }
+  a.chip { color: inherit; text-decoration: none; } a.chip.on { background: #0B2545; border-color: #0B2545; color: #FFFFFF; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: #1A9455; } .chip.bad { border-color: rgba(248, 113, 113, .45); } .chip.bad i { background: #D0393F; }
   .todo { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid var(--edge); color: inherit; text-decoration: none; border-radius: 8px; }
   .todo:hover { background: rgba(16,42,72,.03); } .todo .ai { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); flex: none; }
   .todo .ai svg { width: 18px; height: 18px; } .todo .at { flex: 1; min-width: 0; display: flex; flex-direction: column; } .todo .at span { color: var(--ink-2); font-size: 13px; } .todo .go { color: var(--ink-2); }
@@ -1031,6 +1032,7 @@
       <a class="nav" data-nav="insights" href="#/insights"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Insights</span></a>
       <a class="nav" data-nav="growth" href="#/growth"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Growth</span></a>
       <a class="nav" data-nav="support" href="#/support"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Support</span><em id="nav-bugs"></em></a>
+      <a class="nav" data-nav="reviews" href="#/reviews"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>App reviews</span></a>
       <a class="nav" data-nav="announce" href="#/announce"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Announcements</span></a>
       <a class="nav" data-nav="health" href="#/health"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg><span>System health</span></a>
       <a class="nav" data-nav="audit" href="#/audit"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>Audit log</span></a>
@@ -1127,6 +1129,7 @@
       <div class="sheet-grid">
         <a class="sheet-item" data-nav="analytics" href="#/analytics" style="--c:#2462AE"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Analytics</a>
         <a class="sheet-item" data-nav="insights" href="#/insights" style="--c:#9E6D0A"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>Insights</a>
+        <a class="sheet-item" data-nav="reviews" href="#/reviews" style="--c:#C2560C"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>App reviews</a>
         <a class="sheet-item" data-nav="announce" href="#/announce" style="--c:#C2560C"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h4l6 4V6L7 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span>Announce</a>
         <a class="sheet-item" data-nav="audit" href="#/audit" style="--c:#6A4BC4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span>Audit log</a>
         <a class="sheet-item" data-nav="costs" href="#/costs" style="--c:#13824B"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6v2M12 16v2"/></svg></span>Costs</a>
@@ -1194,8 +1197,11 @@ let hubMe = {};
 // gave them; admins without an employee profile everything but HR.
 const SECTION_OF = (h) => { const k = (h.replace(/^#\/?/, '').split('/')[0] || 'home'); return { person: 'users' }[k] || k; };
 const ALWAYS = new Set(['home', 'profile']);
+// Pages that share another section's access (App reviews follows Support).
+const SAME_AS = { reviews: 'support' };
 function canSee(key) {
   if (isOwner) return true;
+  key = SAME_AS[key] || key;
   if (key === 'hr') return false;
   if (key === 'projects') return isDev;
   if (ALWAYS.has(key)) return true;
@@ -1437,6 +1443,7 @@ function route() {
   if (h.startsWith('#/growth')) return growthPage();
   if (h.startsWith('#/announce')) return announcePage();
   if (h.startsWith('#/support')) return supportPage();
+  if (h.startsWith('#/reviews')) return reviewsPage();
   if (h.startsWith('#/audit')) return auditPage();
   if (h.startsWith('#/settings')) return settingsPage();
   if (h.startsWith('#/person/')) return personPage(h.split('/')[2]);
@@ -1493,7 +1500,7 @@ $('#refresh-all').addEventListener('click', () => { cache = { feedback: null, pe
 addEventListener('scroll', () => { const el = document.querySelector('.ix-sub'); if (el) el.classList.toggle('stuck', el.getBoundingClientRect().top <= 0 && scrollY > 0); }, { passive: true });
 const IX_GROUPS = [
   { name: 'Operations', c: '#0B63C5', icon: '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>', keys: ['home', 'users', 'analytics', 'insights', 'health'] },
-  { name: 'Support', c: '#0E8A4A', icon: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>', keys: ['support', 'inbox', 'announce', 'discord', 'gifts'] },
+  { name: 'Support', c: '#0E8A4A', icon: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>', keys: ['support', 'reviews', 'inbox', 'announce', 'discord', 'gifts'] },
   { name: 'Admin', c: '#5D6F82', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>', keys: ['careers', 'audit', 'costs', 'releases', 'cityphotos', 'settings'] },
   { name: 'Business', c: '#6A4BC4', icon: '<path d="M4 21V5l8-3 8 3v16"/><path d="M9 21v-5h6v5"/>', keys: ['company', 'revenue', 'ads', 'team'] },
   { name: 'Products', c: '#0B2545', icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/>', keys: ['aero', 'grid', 'family', 'cabin', 'deck', 'flyday'] },
@@ -3517,16 +3524,7 @@ async function growthPage() {
   }).join('') : `<div class="empty" style="margin-bottom:14px">No App Store numbers yet.${needs.length ? '' : ' Apple’s first daily reports show up a day or two after they’re turned on.'}</div>`;
 
   // 2. Reviews, newest first, with an answer box.
-  const revApps = R.apps || {};
-  const reviewsHtml = `<div class="tiles">${Object.keys(GAPP).map((k) => tileHtml(IC.msg, 'var(--orange)', GAPP[k][0], revApps[k] ? `${revApps[k].avg}★` : '–', revApps[k] ? `${revApps[k].count} review${revApps[k].count === 1 ? '' : 's'} · ${revApps[k].unanswered} not answered` : 'No written reviews yet')).join('')}</div>
-    ${(R.list || []).length ? (R.list || []).map((r) => `<div class="panel" style="margin-bottom:10px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <b>${'★'.repeat(r.rating || 0)}<span class="muted">${'★'.repeat(5 - (r.rating || 0))}</span> ${esc(r.title || '')}</b>
-      <span class="muted" style="font-size:12px">${esc(GAPP[r.app]?.[0] || r.app)} · ${esc(r.nickname || '')} · ${esc(r.territory || '')} · ${esc(ago(r.at))}</span></div>
-      <p style="margin:6px 0 8px">${esc(r.body || '')}</p>
-      ${r.response ? `<div class="note" style="margin:0">Your answer${r.response_state === 'PUBLISHED' ? '' : ' (waiting for Apple to publish)'}: ${esc(r.response)}</div>` : ''}
-      <details><summary class="link" style="cursor:pointer">${r.response ? 'Change the answer' : 'Answer'}</summary>
-        <textarea data-rv="${esc(r.id)}" rows="3" maxlength="5970" style="width:100%;margin-top:8px" placeholder="Thanks for the review…">${esc(r.response || '')}</textarea>
-        <button class="btn btn-primary btn-small" data-rv-send="${esc(r.id)}" style="margin-top:6px">Send to the App Store</button></details></div>`).join('') : '<div class="muted">No written reviews on any app yet. Star-only ratings don’t come with text, so they don’t show here.</div>'}`;
+  const reviewsHtml = reviewsBlock(R);
 
   // 3. Retention.
   const retRow = (k) => { const t = T[k]; if (!t) return ''; const c = (x) => x.eligible ? `<b>${pct(x.back, x.eligible)}</b> <span class="muted">(${x.back} of ${x.eligible})</span>` : '<span class="muted">too early</span>';
@@ -3564,6 +3562,34 @@ async function growthPage() {
   for (const k of storeApps) { const d = S.apps[k].daily || []; if (d.length > 1) drawLines($('#gr-ch-' + k), d, [{ key: 'impressions', label: 'Seen', color: '#368BFF', area: true }, { key: 'downloads', label: 'Downloads', color: '#13824B' }], { height: 180 }); }
   if ((U.months || []).length && $('#gr-months')) drawLines($('#gr-months'), U.months.map((m) => ({ day: m.month + '-01', aero: +m.aero, cabin: +m.cabin, jetpal: +m.jetpal })),
     [{ key: 'aero', label: 'Orvix Aero', color: '#F76E19' }, { key: 'cabin', label: 'Orvix Cabin', color: '#8B5CF6' }, { key: 'jetpal', label: 'Jetpal', color: '#368BFF' }], { height: 180 });
+  bindReviewAnswers(pane, growthPage);
+}
+
+// ---------- App reviews: every app, star ratings and written reviews ----------
+// Apps with an App Store listing (keys match hub-collect's APPS).
+const RAPP = { ...GAPP, deck: ['Orvix Deck', 'icon-deck.png'], simdeck: ['Orvix Sim Deck', null], grid: ['Orvix Grid', 'icon-grid.png'], tide: ['Tide Command', null] };
+function reviewsBlock(R, opts = {}) {
+  const revApps = R.apps || {}, rt = (R.collect && R.collect.ratings && !R.collect.ratings.error) ? R.collect.ratings : {};
+  const list = (R.list || []).filter((r) => !opts.app || r.app === opts.app);
+  const icon = (k) => { const src = RAPP[k]?.[1] || rt[k]?.icon; return src ? `<img src="${esc(src)}" alt="" style="width:22px;height:22px;border-radius:6px;vertical-align:-5px;margin-right:8px">` : ''; };
+  const tile = (k) => { const s = rt[k], w = revApps[k];
+    const big = s && s.count ? `${s.avg}★` : '–';
+    const sub = [s ? (s.count ? `${s.count} rating${s.count === 1 ? '' : 's'} (U.S.)` : 'No ratings yet') : Object.keys(rt).length ? 'Not live on the U.S. App Store' : 'Ratings load with the next hourly update',
+      w ? `${w.count} written · ${w.unanswered} not answered` : 'No written reviews'].join(' · ');
+    return tileHtml(IC.msg, 'var(--orange)', RAPP[k][0], big, sub); };
+  const keys = opts.app ? [opts.app] : Object.keys(RAPP);
+  return `<div class="tiles">${keys.map(tile).join('')}</div>
+    ${list.length ? list.map((r) => `<div class="panel" style="margin-bottom:10px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <b>${'★'.repeat(r.rating || 0)}<span class="muted">${'★'.repeat(5 - (r.rating || 0))}</span> ${esc(r.title || '')}</b>
+      <span class="muted" style="font-size:12px">${icon(r.app)}${esc(RAPP[r.app]?.[0] || r.app)} · ${esc(r.nickname || '')} · ${esc(r.territory || '')} · ${esc(ago(r.at))}</span></div>
+      <p style="margin:6px 0 8px">${esc(r.body || '')}</p>
+      ${r.response ? `<div class="note" style="margin:0">Your answer${r.response_state === 'PUBLISHED' ? '' : ' (waiting for Apple to publish)'}: ${esc(r.response)}</div>` : ''}
+      <details><summary class="link" style="cursor:pointer">${r.response ? 'Change the answer' : 'Answer'}</summary>
+        <textarea data-rv="${esc(r.id)}" rows="3" maxlength="5970" style="width:100%;margin-top:8px" placeholder="Thanks for the review…">${esc(r.response || '')}</textarea>
+        <button class="btn btn-primary btn-small" data-rv-send="${esc(r.id)}" style="margin-top:6px">Send to the App Store</button></details></div>`).join('')
+      : `<div class="muted">No written reviews ${opts.app ? 'for this app' : 'on any app'} yet. Star-only ratings don’t come with text, so they’re counted in the tiles above instead.</div>`}`;
+}
+function bindReviewAnswers(pane, reload) {
   pane.querySelectorAll('[data-rv-send]').forEach((b) => { b.onclick = async () => {
     const id = b.dataset.rvSend, ta = pane.querySelector(`textarea[data-rv="${CSS.escape(id)}"]`), text = ta.value.trim();
     if (text.length < 2) return toast('Write an answer first.');
@@ -3571,8 +3597,27 @@ async function growthPage() {
     b.disabled = true; b.textContent = 'Sending…';
     const { data, error } = await sb.functions.invoke('hub-insights', { body: { action: 'reply', review_id: id, text } });
     if (error || data?.error) { toast('Apple didn’t take it: ' + (data?.error || error.message)); b.disabled = false; b.textContent = 'Send to the App Store'; return; }
-    toast('Sent. Apple publishes it within a day.'); growthPage();
+    toast('Sent. Apple publishes it within a day.'); reload();
   }; });
+}
+async function reviewsPage() {
+  crumb('<b>App reviews</b>'); setNav('reviews');
+  const only = (location.hash.split('/')[2] || '').toLowerCase();
+  $('#view').innerHTML = `<div class="page-title"><div><h1>App reviews</h1><div class="muted">Star ratings and written reviews from the App Store for every app. Checked every hour; new ones also show in the bell.</div></div>
+    <button class="btn btn-ghost btn-small" id="rv-refresh">Check now</button></div>
+    <div class="chips" id="rv-apps" style="margin-bottom:14px">${['', ...Object.keys(RAPP)].map((k) => `<a class="chip ${k === only ? 'on' : ''}" href="#/reviews${k ? '/' + k : ''}">${k ? esc(RAPP[k][0]) : 'All apps'}</a>`).join('')}</div>
+    <div id="pane"><div class="muted">Loading…</div></div>`;
+  $('#rv-refresh').onclick = async () => {
+    const b = $('#rv-refresh'); b.disabled = true; b.textContent = 'Checking…';
+    const { error } = await sb.functions.invoke('hub-collect', { body: { days: 14 } });
+    if (error) toast('Couldn’t check: ' + (error.message || error)); else toast('Up to date.');
+    reviewsPage();
+  };
+  const { data: R, error } = await sb.rpc('hub_reviews', { p_limit: 300 });
+  const pane = $('#pane'); if (!pane) return;
+  if (error) { pane.innerHTML = `<div class="empty">${esc(failMsg(error))}</div>`; return; }
+  pane.innerHTML = reviewsBlock(R, { app: RAPP[only] ? only : '' }) + (R.collect?.at ? `<p class="note">Last checked ${esc(ago(R.collect.at))}. Google Play reviews aren’t included yet.</p>` : '');
+  bindReviewAnswers(pane, reviewsPage);
 }
 
 // Ad results from Apple Ads and Meta (filled by hub-collect), shown above the weeks typed in by hand.
