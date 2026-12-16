@@ -2342,7 +2342,9 @@ function accessBadges(u) {
   const b = [];
   if (u.admin) b.push('<span class="b orange">Admin</span>');
   if (u.tester) b.push('<span class="b blue">Tester</span>');
-  if (u.plan) b.push(`<span class="b green">Paying · ${esc((u.plan.product || '').replace('orvix_pro_', '').replace('_', ' '))}</span>`);
+  if (u.plan) b.push(u.plan.trial
+    ? `<span class="b blue">Free trial · ${esc((u.plan.product || '').replace('orvix_pro_', '').replace('_', ' '))}${u.plan.expires_at ? ' · ends ' + esc(day(u.plan.expires_at)) : ''}${u.plan.will_renew === false ? ' · cancelled' : ''}</span>`
+    : `<span class="b green">Paying · ${esc((u.plan.product || '').replace('orvix_pro_', '').replace('_', ' '))}</span>`);
   if (u.cabin_plan) b.push('<span class="b green">Paying · Cabin</span>');
   if (u.gift) b.push(`<span class="b violet">Free ${u.gift.until ? 'until ' + esc(day(u.gift.until)) : 'for good'}</span>`);
   if (!b.length) b.push('<span class="b gray">No access</span>');
@@ -2446,7 +2448,7 @@ function renderAeroUsers() {
         </select></td></tr>`).join('')}
       ${(userFilter === 'all' || userFilter === 'paying') && !q ? det.map((d) => `<tr><td class="em" title="RevenueCat customer ${esc(d.id)}"><span class="muted">No account (deleted)</span> <span class="muted" style="font-size:12px">${esc(String(d.id).slice(0, 8))}…</span></td>
         <td class="muted">–</td><td class="muted">–</td><td class="muted">–</td>
-        <td><span class="b green">Paying · ${esc((d.product || '').replace('orvix_pro_', '').replace('orvix_cabin_', '').replace('_', ' '))}</span> ${d.will_renew ? '<span class="b orange">still renewing</span>' : '<span class="muted">renewal off</span>'}${d.expires_at ? ` <span class="muted">· ends ${esc(day(d.expires_at))}</span>` : ''}</td>
+        <td><span class="b ${d.trial ? 'blue' : 'green'}">${d.trial ? 'Free trial' : 'Paying'} · ${esc((d.product || '').replace('orvix_pro_', '').replace('orvix_cabin_', '').replace('_', ' '))}</span> ${d.will_renew ? '<span class="b orange">still renewing</span>' : '<span class="muted">renewal off</span>'}${d.expires_at ? ` <span class="muted">· ends ${esc(day(d.expires_at))}</span>` : ''}</td>
         <td class="muted" style="font-size:12px">Billed by Apple until it ends or they cancel</td></tr>`).join('') : ''}
       ${list.length || invitedList.length || ((userFilter === 'all' || userFilter === 'paying') && !q && det.length) ? '' : '<tr><td colspan="6" class="muted" style="text-align:center;padding:32px">No one matches.</td></tr>'}
     </tbody></table></div>
