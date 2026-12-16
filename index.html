@@ -2347,7 +2347,8 @@ function accessBadges(u) {
     : `<span class="b green">Paying · ${esc((u.plan.product || '').replace('orvix_pro_', '').replace('_', ' '))}</span>`);
   if (u.cabin_plan) b.push('<span class="b green">Paying · Cabin</span>');
   if (u.gift) b.push(`<span class="b violet">Free ${u.gift.until ? 'until ' + esc(day(u.gift.until)) : 'for good'}</span>`);
-  if (!b.length) b.push('<span class="b gray">No access</span>');
+  if (!b.length && u.preview_until && new Date(u.preview_until) > new Date()) b.push(`<span class="b blue">Free preview · ends ${esc(day(u.preview_until))}</span>`);
+  if (!b.length) b.push(`<span class="b gray">No access</span>${u.preview_until ? ' <span class="muted" style="font-size:12px">preview ended</span>' : ''}`);
   return b.join('');
 }
 function inviteBadges(i) {
