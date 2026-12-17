@@ -2908,7 +2908,7 @@ function notifyBlock(app, r, hasAccount) {
   return `<div class="notify" data-app="${app}">
     <div class="nhead"><label><input type="checkbox" class="nchk"> Let them know</label><span class="muted nwhat"></span><span class="spacer"></span>${sent}</div>
     <div class="nbody hidden"><input type="text" class="nsub" maxlength="140" placeholder="Subject"><textarea class="nmsg" maxlength="3000"></textarea>
-      <div class="muted" style="font-size:13px">${app === 'aero' ? 'Email to ' + esc(r.email || 'their account') + ', plus a notification on their phone if the app has them.' : 'Email to ' + esc(r.email || 'their account') + '. They’ll also see your reply in the app under “Your reports”.'} Sent when you click Save.</div></div>
+      <div class="muted" style="font-size:13px">${r.app === 'flyday' ? 'A notification on their phone (Jetpal has no accounts or email), pointing them to your reply in Profile → Send feedback.' : app === 'aero' ? 'Email to ' + esc(r.email || 'their account') + ', plus a notification on their phone if the app has them.' : 'Email to ' + esc(r.email || 'their account') + '. They’ll also see your reply in the app under “Your reports”.'} Sent when you click Save.</div></div>
   </div>`;
 }
 function noteFor(app, r, kind, reply) {
